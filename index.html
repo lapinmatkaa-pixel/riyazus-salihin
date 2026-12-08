@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riyazü's-Salihin — Çevrimdışı Hadis Külliyatı</title>
+  <script src="data/fuse.min.js"></script>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #10b981; --border: #334155; --font-size: 1.04rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 720px; margin: 0 auto; }
+    header { position: sticky; top: 0; background: var(--bg); padding: 10px 0; z-index: 10; border-bottom: 1px solid var(--border); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    h1 { font-size: 1.2rem; color: var(--accent); }
+    .tools { display: flex; gap: 6px; align-items: center; }
+    .tool-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-weight: 600; }
+    .tool-btn.accent { border-color: var(--accent); color: var(--accent); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; }
+    input { flex: 1 1 100%; }
+    select { flex: 1; min-width: 140px; }
+    .stats { font-size: 0.8rem; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 14px; line-height: 1.7; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+    .card-actions { display: flex; gap: 6px; }
+    .hadis-text { font-size: var(--font-size); margin-bottom: 12px; }
+    .kaynak { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 8px; }
+    .action-btn { background: none; border: 1px solid var(--border); color: var(--muted); padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; white-space: nowrap; }
+    .action-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+    .load-more { width: 100%; padding: 12px; margin: 20px 0; background: var(--card); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <h1>Riyazü's-Salihin</h1>
+      <div class="tools">
+        <button class="tool-btn accent" onclick="showRandom()" title="Rastgele Hadis">🎲 Rastgele</button>
+        <button class="tool-btn" onclick="changeFont(-0.08)">A-</button>
+        <button class="tool-btn" onclick="changeFont(0.08)">A+</button>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Hadis no, kelime veya ravî ara (örn: niyet, 3, Buhârî)...">
+      <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option></select>
+      <select id="filterSelect">
+        <option value="all">Tümü</option>
+        <option value="fav">Kayıtlılar (★)</option>
+      </select>
+    </div>
+    <div class="stats"><span id="stats">Yükleniyor...</span><span id="badge"></span></div>
+  </header>
+  <main id="list"></main>
+  <button class="load-more" id="loadMoreBtn" style="display:none">Daha Fazla Göster</button>
+
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+    let allHadisler = [], filtered = [], fuse = null, pageSize = 30, currentLimit = 30;
+    let favs = new Set(JSON.parse(localStorage.getItem('rs_favs') || '[]'));
+    let fontSize = parseFloat(localStorage.getItem('rs_font') || '1.04');
+    document.documentElement.style.setProperty('--font-size', fontSize + 'rem');
+
+    function changeFont(delta) {
+      fontSize = Math.min(1.5, Math.max(0.85, +(fontSize + delta).toFixed(2)));
+      localStorage.setItem('rs_font', fontSize);
+      document.documentElement.style.setProperty('--font-size', fontSize + 'rem');
+    }
+
+    async function init() {
+      const res = await fetch('data/hadisler.json');
+      allHadisler = await res.json();
+      document.getElementById('badge').textContent = `${allHadisler.length} Hadis`;
+
+      const bolumler = [...new Set(allHadisler.map(h => h.bolum))];
+      const bSel = document.getElementById('bolumSelect');
+      bolumler.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b; opt.textContent = b;
+        bSel.appendChild(opt);
+      });
+
+      fuse = new Fuse(allHadisler, { keys: ['metin', 'kaynak', 'bolum'], threshold: 0.35, ignoreLocation: true });
+      applyFilter();
+    }
+
+    function showRandom() {
+      if (!allHadisler.length) return;
+      const rnd = allHadisler[Math.floor(Math.random() * allHadisler.length)];
+      document.getElementById('searchInput').value = rnd.id;
+      document.getElementById('bolumSelect').value = 'all';
+      document.getElementById('filterSelect').value = 'all';
+      applyFilter();
+    }
+
+    function copyHadis(id, btn) {
+      const h = allHadisler.find(x => x.id === id);
+      if (!h) return;
+      const text = `Riyazü's-Salihin #${h.id} (${h.bolum})\n\n${h.metin}\n${h.kaynak ? 'Kaynak: ' + h.kaynak : ''}`;
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent; btn.textContent = '✓ Kopyalandı';
+      setTimeout(() => btn.textContent = old, 1200);
+    }
+
+    function toggleFav(id) {
+      favs.has(id) ? favs.delete(id) : favs.add(id);
+      localStorage.setItem('rs_favs', JSON.stringify([...favs]));
+      render();
+    }
+
+    function applyFilter() {
+      const q = document.getElementById('searchInput').value.trim();
+      const mode = document.getElementById('filterSelect').value;
+      const bolum = document.getElementById('bolumSelect').value;
+
+      let base = allHadisler;
+      if (mode === 'fav') base = base.filter(h => favs.has(h.id));
+      if (bolum !== 'all') base = base.filter(h => h.bolum === bolum);
+
+      if (!q) {
+        filtered = base;
+      } else if (/^\d+$/.test(q)) {
+        filtered = base.filter(h => h.id === Number(q));
+      } else {
+        const ids = new Set(base.map(h => h.id));
+        filtered = fuse.search(q).map(r => r.item).filter(h => ids.has(h.id));
+      }
+      currentLimit = pageSize;
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      const slice = filtered.slice(0, currentLimit);
+      document.getElementById('stats').textContent = `${filtered.length} hadis listeleniyor`;
+      list.innerHTML = slice.map(h => `
+        <article class="card">
+          <div class="card-head">
+            <span>#${h.id} • ${h.bolum}</span>
+            <div class="card-actions">
+              <button class="action-btn" onclick="copyHadis(${h.id}, this)">Kopyala</button>
+              <button class="action-btn ${favs.has(h.id) ? 'active' : ''}" onclick="toggleFav(${h.id})">${favs.has(h.id) ? '★' : '☆'}</button>
+            </div>
+          </div>
+          <div class="hadis-text">${h.metin}</div>
+          ${h.kaynak ? `<div class="kaynak">Kaynak: ${h.kaynak}</div>` : ''}
+        </article>
+      `).join('');
+      document.getElementById('loadMoreBtn').style.display = filtered.length > currentLimit ? 'block' : 'none';
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilter);
+    document.getElementById('bolumSelect').addEventListener('change', applyFilter);
+    document.getElementById('filterSelect').addEventListener('change', applyFilter);
+    document.getElementById('loadMoreBtn').addEventListener('click', () => { currentLimit += pageSize; render(); });
+    init();
+  </script>
+</body>
+</html>
