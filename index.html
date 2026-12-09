@@ -69,7 +69,8 @@
     <div class="progress-wrap" title="Okuma İlerlemesi"><div class="progress-bar" id="progressBar"></div></div>
     <div class="controls">
       <input type="search" id="searchInput" placeholder="Hadis no, kelime veya ravî ara (örn: niyet, 3, Ebû Hüreyre)...">
-      <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option></select>
+      <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option>  <option value="books">📚 Hadis Rivâyet Kitapları</option>
+      </select>
       <select id="searchScope">
         <option value="all">Metin + Ravî</option>
         <option value="ravi">Sadece Ravî / Başlangıç</option>
@@ -507,6 +508,204 @@ window.addEventListener("DOMContentLoaded", () => {
           }
         }
         await applyFilter();
+      }
+    });
+  }
+});
+</script>
+
+
+<script>
+let RIVAYET_KATALOG = null;
+let CURRENT_BOOK_DATA = null;
+let ACTIVE_BOOK_ID = null;
+
+function getReadFasilSet() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem("rs_read_fasillar_v1") || "[]"));
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function toggleFasilRead(fasilId, forceTrue = false) {
+  const set = getReadFasilSet();
+  if (forceTrue || !set.has(fasilId)) {
+    set.add(fasilId);
+  } else {
+    set.delete(fasilId);
+  }
+  localStorage.setItem("rs_read_fasillar_v1", JSON.stringify([...set]));
+}
+
+async function loadRivayetKatalog() {
+  if (RIVAYET_KATALOG) return RIVAYET_KATALOG;
+  const r = await fetch("data/rivayet_katalog.json");
+  RIVAYET_KATALOG = await r.json();
+  return RIVAYET_KATALOG;
+}
+
+function openRivayetBooks() {
+  const scopeEl = document.getElementById("searchScope");
+  if (scopeEl) {
+    scopeEl.value = "books";
+    ACTIVE_BOOK_ID = null;
+    renderRivayetLibrary();
+  }
+}
+
+async function renderRivayetLibrary() {
+  const listEl = document.getElementById("list");
+  const statsEl = document.getElementById("stats");
+  const loadMoreEl = document.getElementById("loadMoreBtn");
+  if (loadMoreEl) loadMoreEl.style.display = "none";
+
+  listEl.innerHTML = `<div class="card">📚 Hadis Rivâyet Kitapları yükleniyor...</div>`;
+  const katalog = await loadRivayetKatalog();
+  const readSet = getReadFasilSet();
+
+  let toplamFasil = 0;
+  let toplamOkunan = 0;
+
+  const cards = katalog.map(book => {
+    const fList = book.fasilList || [];
+    const total = fList.length;
+    const readCount = fList.filter(f => readSet.has(f.id)).length;
+    toplamFasil += total;
+    toplamOkunan += readCount;
+    const pct = total > 0 ? Math.round((readCount / total) * 100) : 0;
+
+    return `
+      <article class="card" onclick="openBookFasillar('${book.id}')" style="cursor:pointer;border-left:4px solid ${pct === 100 ? "#10b981" : "#3b82f6"};">
+        <div class="card-head">
+          <span style="font-weight:700;font-size:1.02rem;color:#93c5fd;">📖 ${book.title}</span>
+          <span style="font-size:0.78rem;background:rgba(59,130,246,0.16);color:#60a5fa;padding:3px 8px;border-radius:6px;font-weight:600;">%${pct}</span>
+        </div>
+        <div style="font-size:0.83rem;opacity:0.8;margin:4px 0 10px 0;">✍️ ${book.author} • ${total} Fasıl/Konu • ${book.totalPages} Sayfa</div>
+        <div style="width:100%;height:8px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden;">
+          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg, #3b82f6, #10b981);transition:width 0.3s;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.76rem;opacity:0.75;margin-top:6px;">
+          <span>İlerleme: ${readCount} / ${total} fasıl okundu</span>
+          <span style="color:#60a5fa;font-weight:600;">Fasılları Aç →</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  const genelPct = toplamFasil > 0 ? Math.round((toplamOkunan / toplamFasil) * 100) : 0;
+  statsEl.textContent = `📚 Hadis Rivâyet Külliyatı • ${katalog.length} Eser • Genel İlerleme: %${genelPct} (${toplamOkunan}/${toplamFasil} Fasıl)`;
+  listEl.innerHTML = cards;
+}
+
+async function openBookFasillar(bookId) {
+  ACTIVE_BOOK_ID = bookId;
+  const listEl = document.getElementById("list");
+  const statsEl = document.getElementById("stats");
+  const katalog = await loadRivayetKatalog();
+  const book = katalog.find(b => b.id === bookId);
+  if (!book) return;
+
+  const readSet = getReadFasilSet();
+  const q = (document.getElementById("searchInput")?.value || "").trim().toLocaleLowerCase("tr-TR");
+  let fList = book.fasilList || [];
+  if (q) {
+    fList = fList.filter(f => f.baslik.toLocaleLowerCase("tr-TR").includes(q));
+  }
+
+  const total = (book.fasilList || []).length;
+  const readCount = (book.fasilList || []).filter(f => readSet.has(f.id)).length;
+  const pct = total > 0 ? Math.round((readCount / total) * 100) : 0;
+
+  statsEl.textContent = `📖 ${book.title} • İlerleme: %${pct} (${readCount}/${total} Fasıl)`;
+
+  const headerHtml = `
+    <div class="card" style="border:1px solid rgba(96,165,250,0.4);background:rgba(59,130,246,0.08);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <button type="button" onclick="renderRivayetLibrary()" style="background:rgba(255,255,255,0.12);color:inherit;border:none;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer;">← Tüm Kitaplar</button>
+        <span style="font-weight:700;color:#60a5fa;">%${pct} Tamamlandı</span>
+      </div>
+      <h3 style="margin:10px 0 4px 0;font-size:1.05rem;">${book.title}</h3>
+      <div style="width:100%;height:7px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden;margin-top:6px;">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg, #3b82f6, #10b981);"></div>
+      </div>
+    </div>
+  `;
+
+  const itemsHtml = fList.slice(0, 300).map(f => {
+    const isRead = readSet.has(f.id);
+    const indent = (f.level && f.level > 1) ? "margin-left:14px;" : "";
+    return `
+      <article class="card" style="${indent}padding:12px 14px;border-left:3px solid ${isRead ? "#10b981" : "rgba(255,255,255,0.15)"};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div onclick="openFasilContent('${book.id}', '${f.id}')" style="cursor:pointer;flex:1;">
+            <div style="font-weight:600;font-size:0.93rem;">${f.no}. ${f.baslik}</div>
+            <div style="font-size:0.74rem;opacity:0.7;margin-top:2px;">Sayfa: ${f.sayfa}</div>
+          </div>
+          <button type="button" onclick="toggleFasilRead('${f.id}'); openBookFasillar('${book.id}');" style="background:${isRead ? "rgba(16,185,129,0.2)" : "rgba(255,255,255,0.08)"};color:${isRead ? "#34d399" : "inherit"};border:1px solid ${isRead ? "#10b981" : "rgba(255,255,255,0.15)"};padding:5px 10px;border-radius:7px;font-size:0.76rem;font-weight:600;cursor:pointer;white-space:nowrap;">
+            ${isRead ? "✓ Okundu" : "Okundu İşaretle"}
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  listEl.innerHTML = headerHtml + itemsHtml;
+}
+
+async function openFasilContent(bookId, fasilId) {
+  const listEl = document.getElementById("list");
+  listEl.innerHTML = `<div class="card">📖 Fasıl metni yükleniyor...</div>`;
+
+  if (!CURRENT_BOOK_DATA || CURRENT_BOOK_DATA.id !== bookId) {
+    const r = await fetch(`data/rivayet/${bookId}.json`);
+    CURRENT_BOOK_DATA = await r.json();
+  }
+
+  const fasillar = CURRENT_BOOK_DATA.fasillar || [];
+  const idx = fasillar.findIndex(x => x.id === fasilId);
+  if (idx === -1) return;
+  const fasil = fasillar[idx];
+  const prevF = idx > 0 ? fasillar[idx - 1] : null;
+  const nextF = idx < fasillar.length - 1 ? fasillar[idx + 1] : null;
+
+  // Fasıl açıldığında otomatik okundu olarak işaretle
+  toggleFasilRead(fasilId, true);
+
+  listEl.innerHTML = `
+    <article class="card" style="border:1px solid rgba(16,185,129,0.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <button type="button" onclick="openBookFasillar('${bookId}')" style="background:rgba(255,255,255,0.12);color:inherit;border:none;padding:6px 12px;border-radius:8px;font-weight:600;cursor:pointer;">← Fasıl Listesi</button>
+        <span style="font-size:0.78rem;color:#34d399;font-weight:600;">✓ Okundu Olarak İşaretlendi</span>
+      </div>
+      <div style="font-size:0.8rem;opacity:0.75;">${CURRENT_BOOK_DATA.title} • Sayfa ${fasil.sayfa}</div>
+      <h2 style="margin:6px 0 12px 0;font-size:1.1rem;color:#93c5fd;">${fasil.no}. ${fasil.baslik}</h2>
+      <div class="hadis-text" style="white-space:pre-line;line-height:1.75;font-size:0.98rem;">${fasil.metin}</div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);">
+        ${prevF ? `<button type="button" onclick="openFasilContent('${bookId}', '${prevF.id}')" style="background:rgba(255,255,255,0.1);color:inherit;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;">← Önceki Fasıl</button>` : `<span></span>`}
+        ${nextF ? `<button type="button" onclick="openFasilContent('${bookId}', '${nextF.id}')" style="background:var(--accent);color:#052015;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Sonraki Fasıl →</button>` : `<span></span>`}
+      </div>
+    </article>
+  `;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const scopeEl = document.getElementById("searchScope");
+  const searchEl = document.getElementById("searchInput");
+  if (scopeEl) {
+    scopeEl.addEventListener("change", () => {
+      if (scopeEl.value === "books") {
+        ACTIVE_BOOK_ID = null;
+        renderRivayetLibrary();
+      }
+    });
+  }
+  if (searchEl) {
+    searchEl.addEventListener("input", () => {
+      if (document.getElementById("searchScope")?.value === "books") {
+        if (ACTIVE_BOOK_ID) openBookFasillar(ACTIVE_BOOK_ID);
+        else renderRivayetLibrary();
       }
     });
   }
