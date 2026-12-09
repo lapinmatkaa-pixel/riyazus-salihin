@@ -488,5 +488,30 @@ render = function() {
 };
 
 </script>
+
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const scopeEl = document.getElementById("searchScope");
+  if (scopeEl) {
+    scopeEl.addEventListener("change", async function() {
+      if (this.value === "fihrist") {
+        if (!fihristLoaded) {
+          document.getElementById("stats").textContent = "8. Cilt Fihrist yükleniyor...";
+          try {
+            const r = await fetch("./fihrist.json?v=" + Date.now());
+            allFihrist = await r.json();
+            fihristLoaded = true;
+          } catch (e) {
+            document.getElementById("stats").textContent = "Fihrist yükleme hatası: " + e.message;
+            return;
+          }
+        }
+        await applyFilter();
+      }
+    });
+  }
+});
+</script>
+
 </body>
 </html>
