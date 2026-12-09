@@ -72,6 +72,8 @@
     <div class="controls">
       <input type="search" id="searchInput" placeholder="Hadis no, kelime veya ravî ara (örn: niyet, 3, Ebû Hüreyre)...">
       <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option>  <option value="books">📚 Hadis Rivâyet Kitapları</option>
+        <option value="dua">🤲 Dua Kardeşliği</option>
+  <option value="media">🎨 Multimedya & Tebrik Kartları</option>
       </select>
       <select id="searchScope">
         <option value="all">Metin + Ravî</option>
@@ -711,6 +713,232 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+});
+</script>
+
+<style id="islamicWallpaperStyle">
+  body.has-wallpaper { background-attachment: fixed !important; background-size: cover !important; background-position: center !important; }
+  body.has-wallpaper .card { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(15, 23, 42, 0.82) !important; }
+  body.light.has-wallpaper .card { background: rgba(255, 255, 255, 0.86) !important; }
+</style>
+<script>
+const VARSAYILAN_DUALAR = [
+  { id: "d1", isim: "Riyazü's-Salihin (#1467)", metin: "Allah'ım! Bize dünyada iyilik ve güzellik, ahirette de iyilik ve güzellik ver; bizi cehennem azabından koru.", amin: 124, tarih: "Hadis Duası" },
+  { id: "d2", isim: "Riyazü's-Salihin (#1471)", metin: "Allah'ım! Senden hidayet, takva, iffet ve gönül zenginliği isterim.", amin: 98, tarih: "Hadis Duası" },
+  { id: "d3", isim: "Mümin Kardeşlerimiz", metin: "Hastalarımıza acil şifalar, darda olan kardeşlerimize genişlik, ilim yolunda olanlara zihin açıklığı ihsan eyle.", amin: 215, tarih: "Ortak Niyet" }
+];
+function getLocalDualar() {
+  try {
+    const s = JSON.parse(localStorage.getItem("rs_dualar_v1") || "null");
+    if (Array.isArray(s) && s.length > 0) return s;
+  } catch (e) {}
+  localStorage.setItem("rs_dualar_v1", JSON.stringify(VARSAYILAN_DUALAR));
+  return VARSAYILAN_DUALAR;
+}
+function saveLocalDualar(list) { localStorage.setItem("rs_dualar_v1", JSON.stringify(list)); }
+(function() {
+  try {
+    const shared = new URLSearchParams(window.location.search).get("dua");
+    if (shared) {
+      const parts = decodeURIComponent(shared).split("|");
+      const isim = (parts[0] || "Bir Mümin Kardeşimiz").slice(0, 60);
+      const metin = (parts[1] || parts[0] || "").slice(0, 400);
+      if (metin) {
+        const list = getLocalDualar();
+        if (!list.some(x => x.metin === metin)) {
+          list.unshift({ id: "sh_" + Date.now(), isim, metin, amin: 1, tarih: "Paylaşılan İstek" });
+          saveLocalDualar(list);
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+        window.addEventListener("DOMContentLoaded", () => openDuaTab());
+      }
+    }
+  } catch (e) {}
+})();
+function openDuaTab() {
+  const el = document.getElementById("searchScope");
+  if (el) { el.value = "dua"; renderDuaKardesligi(); }
+}
+function addNewDua() {
+  const isimEl = document.getElementById("duaIsimInput");
+  const metinEl = document.getElementById("duaMetinInput");
+  const isim = (isimEl.value.trim() || "Bir Mümin Kardeşimiz").slice(0, 60);
+  const metin = metinEl.value.trim().slice(0, 450);
+  if (!metin) { metinEl.focus(); return; }
+  const list = getLocalDualar();
+  list.unshift({ id: "u_" + Date.now(), isim, metin, amin: 1, tarih: new Date().toLocaleDateString("tr-TR") });
+  saveLocalDualar(list);
+  isimEl.value = ""; metinEl.value = "";
+  renderDuaKardesligi();
+}
+function incrementAmin(id, btn) {
+  const list = getLocalDualar();
+  const item = list.find(x => x.id === id);
+  if (item) {
+    item.amin = (item.amin || 0) + 1;
+    saveLocalDualar(list);
+    btn.innerHTML = `🤲 Âmin (${item.amin}) ✓`;
+    btn.style.background = "var(--accent)"; btn.style.color = "#062016";
+  }
+}
+function shareDuaCard(id, btn) {
+  const item = getLocalDualar().find(x => x.id === id);
+  if (!item) return;
+  const payload = encodeURIComponent(`${item.isim}|${item.metin}`);
+  const baseUrl = window.location.origin.startsWith("http")
+    ? `${window.location.origin}${window.location.pathname}?dua=${payload}`
+    : `https://lapinmatkaa-pixel.github.io/riyazus-salihin/?dua=${payload}`;
+  const shareText = `🤲 Dua Kardeşliği İsteği\n\n"${item.metin}"\n— ${item.isim}\n\nDua etmek ve Âmin demek için:\n${baseUrl}`;
+  if (navigator.share) {
+    navigator.share({ title: "Dua Kardeşliği", text: shareText }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(shareText);
+    const old = btn.textContent; btn.textContent = "Kopyalandı ✓";
+    setTimeout(() => btn.textContent = old, 1500);
+  }
+}
+function renderDuaKardesligi() {
+  const listEl = document.getElementById("list");
+  const statsEl = document.getElementById("stats");
+  const loadMoreEl = document.getElementById("loadMoreBtn");
+  if (loadMoreEl) loadMoreEl.style.display = "none";
+  let dualar = getLocalDualar();
+  const q = (document.getElementById("searchInput")?.value || "").trim().toLocaleLowerCase("tr-TR");
+  if (q) dualar = dualar.filter(d => d.metin.toLocaleLowerCase("tr-TR").includes(q) || d.isim.toLocaleLowerCase("tr-TR").includes(q));
+  statsEl.textContent = `🤲 Dua Kardeşliği • ${dualar.length} dua kaydı`;
+  const formHtml = `<div class="card" style="border:1px solid var(--accent);background:rgba(16,185,129,0.06);"><div class="card-head"><span style="color:var(--accent);font-weight:700;">🤲 Yeni Dua İsteği Ekle & Paylaş</span><span style="font-size:0.75rem;opacity:0.8;">Gıyabında Dua</span></div><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"><input id="duaIsimInput" type="text" placeholder="İsim veya Rumuz (İsteğe bağlı)" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.25);color:inherit;font-size:0.9rem;" /><textarea id="duaMetinInput" rows="2" placeholder="Dua niyetinizi yazın..." style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.25);color:inherit;font-size:0.9rem;resize:vertical;"></textarea><button type="button" onclick="addNewDua()" style="background:var(--accent);color:#052015;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">🤲 Dua Listesine Ekle</button></div></div>`;
+  const cardsHtml = dualar.map(d => `<article class="card"><div class="card-head"><span>👤 ${d.isim} • ${d.tarih || ""}</span><div class="card-actions"><button class="action-btn" onclick="shareDuaCard('${d.id}', this)">Paylaş ↗</button></div></div><div class="hadis-text" style="margin:8px 0;">“${d.metin}”</div><div class="kaynak" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;"><button type="button" onclick="incrementAmin('${d.id}', this)" style="background:rgba(16,185,129,0.15);color:var(--accent);border:1px solid var(--accent);padding:5px 12px;border-radius:8px;font-weight:600;cursor:pointer;">🤲 Âmin (${d.amin || 1})</button><span style="font-size:0.75rem;opacity:0.7;">Müminin duası makbuldür</span></div></article>`).join("");
+  listEl.innerHTML = formHtml + cardsHtml;
+}
+</script>
+
+<script>
+const ISLAMIC_WALLPAPERS = [
+  { id: "none", name: "Varsayılan Sade", css: "" },
+  { id: "seljuk", name: "Selçuklu Yıldızı (Zümrüt)", css: "radial-gradient(circle at 20% 20%, rgba(16,185,129,0.22), transparent 50%), repeating-linear-gradient(45deg, rgba(16,185,129,0.08) 0px, rgba(16,185,129,0.08) 2px, transparent 2px, transparent 18px), repeating-linear-gradient(-45deg, rgba(245,158,11,0.07) 0px, rgba(245,158,11,0.07) 2px, transparent 2px, transparent 18px), linear-gradient(135deg, #061812 0%, #0b241c 100%)" },
+  { id: "ottoman", name: "Osmanlı Çini Turkuaz", css: "radial-gradient(circle at 80% 15%, rgba(6,182,212,0.28), transparent 55%), radial-gradient(circle at 15% 85%, rgba(16,185,129,0.22), transparent 50%), repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.04) 0, rgba(255,255,255,0.04) 2px, transparent 3px, transparent 24px), linear-gradient(160deg, #071921 0%, #0a2936 100%)" },
+  { id: "gold_night", name: "Gece Kandili & Altın", css: "radial-gradient(circle at 50% 10%, rgba(245,158,11,0.25), transparent 55%), repeating-linear-gradient(60deg, rgba(245,158,11,0.06) 0, rgba(245,158,11,0.06) 1px, transparent 1px, transparent 22px), linear-gradient(180deg, #0c0e17 0%, #171524 100%)" },
+  { id: "medina", name: "Mescid-i Nebevî Yeşili", css: "radial-gradient(ellipse at top, rgba(16,185,129,0.32), transparent 65%), repeating-linear-gradient(90deg, rgba(251,191,36,0.05) 0px, rgba(251,191,36,0.05) 1px, transparent 1px, transparent 28px), linear-gradient(180deg, #052016 0%, #091310 100%)" },
+  { id: "kaaba", name: "Kâbe Siyah & Altın Sırma", css: "radial-gradient(circle at 50% 0%, rgba(234,179,8,0.22), transparent 50%), repeating-linear-gradient(0deg, rgba(234,179,8,0.06) 0px, rgba(234,179,8,0.06) 1px, transparent 1px, transparent 32px), linear-gradient(180deg, #09090b 0%, #141210 100%)" }
+];
+const TEBRIK_SABLONLARI = [
+  { id: "cuma", baslik: "Hayırlı Cumalar", mesaj: "Rabbim gönlümüzden geçen hayırlı duaları kabul, ömrümüzü bereketli ve huzurlu eylesin. Cumanız mübarek olsun.", alt: "Riyazü's-Salihin • Dua & Tebrik", bg1: "#063726", bg2: "#021810", accent: "#fbbf24" },
+  { id: "kandil", baslik: "Mübarek Kandiliniz Kutlu Olsun", mesaj: "Bu mübarek gecenin feyzi ve bereketi üzerinize, rahmeti hanenize dolsun. Dualarda buluşmak dileğiyle.", alt: "Hayırlı Kandiller", bg1: "#1e1b4b", bg2: "#09081c", accent: "#f59e0b" },
+  { id: "bayram", baslik: "Bayramınız Mübarek Olsun", mesaj: "Sevdiklerinizle birlikte sağlık, afiyet ve muhabbet dolu nice hayırlı bayramlara erişmenizi dilerim.", alt: "İyi Bayramlar", bg1: "#0f3d3e", bg2: "#061a1b", accent: "#34d399" },
+  { id: "hadis", baslik: "Günün Hadis-i Şerifi", mesaj: "“Sizin en hayırlınız, Kur'ân'ı öğrenen ve öğretendir.” (Buhârî, Fezâilü'l-Kur'ân 21)", alt: "Riyazü's-Salihin", bg1: "#18181b", bg2: "#09090b", accent: "#eab308" },
+  { id: "dua", baslik: "Gıyabında Dua Kardeşliği", mesaj: "“Müslümanın, din kardeşinin arkasından ettiği hayır dua kabul olunur.” (Müslim, Zikir 87)", alt: "Dualarımızda Birlikteyiz", bg1: "#064e3b", bg2: "#04241b", accent: "#6ee7b7" }
+];
+function applySavedWallpaper() {
+  const wpId = localStorage.getItem("rs_wallpaper_id") || "none";
+  const customImg = localStorage.getItem("rs_wallpaper_custom") || "";
+  if (wpId === "custom" && customImg) {
+    document.body.classList.add("has-wallpaper");
+    document.body.style.backgroundImage = `linear-gradient(rgba(5,10,15,0.58), rgba(5,10,15,0.68)), url(${customImg})`;
+    return;
+  }
+  const found = ISLAMIC_WALLPAPERS.find(w => w.id === wpId);
+  if (found && found.css) { document.body.classList.add("has-wallpaper"); document.body.style.backgroundImage = found.css; }
+  else { document.body.classList.remove("has-wallpaper"); document.body.style.backgroundImage = ""; }
+}
+function selectWallpaper(id) {
+  localStorage.setItem("rs_wallpaper_id", id); applySavedWallpaper();
+  if (document.getElementById("searchScope")?.value === "media") renderMultimediaHub();
+}
+function uploadCustomWallpaper(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try { localStorage.setItem("rs_wallpaper_custom", e.target.result); localStorage.setItem("rs_wallpaper_id", "custom"); applySavedWallpaper(); renderMultimediaHub(); }
+    catch (err) { alert("Görsel boyutu çok büyük. Daha küçük bir görsel seçin."); }
+  };
+  reader.readAsDataURL(file);
+}
+function openMediaTab(t, m, s) {
+  const el = document.getElementById("searchScope");
+  if (el) { el.value = "media"; renderMultimediaHub(t, m, s); }
+}
+function selectCardTemplate(idx) {
+  const t = TEBRIK_SABLONLARI[idx]; if (!t) return;
+  document.getElementById("cardTitleInput").value = t.baslik;
+  document.getElementById("cardBodyInput").value = t.mesaj;
+  document.getElementById("cardSubInput").value = t.alt;
+  document.getElementById("cardThemeSelect").value = idx;
+  drawTebrikCanvas();
+}
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" "); let line = ""; let curY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) { ctx.fillText(line.trim(), x, curY); line = words[n] + " "; curY += lineHeight; }
+    else { line = testLine; }
+  }
+  ctx.fillText(line.trim(), x, curY); return curY;
+}
+function drawTebrikCanvas() {
+  const canvas = document.getElementById("tebrikCanvas"); if (!canvas) return;
+  const ctx = canvas.getContext("2d"); const W = canvas.width, H = canvas.height;
+  const theme = TEBRIK_SABLONLARI[parseInt(document.getElementById("cardThemeSelect")?.value || "0", 10)] || TEBRIK_SABLONLARI[0];
+  const title = document.getElementById("cardTitleInput")?.value || theme.baslik;
+  const body = document.getElementById("cardBodyInput")?.value || theme.mesaj;
+  const sub = document.getElementById("cardSubInput")?.value || theme.alt;
+  const grad = ctx.createLinearGradient(0, 0, W, H); grad.addColorStop(0, theme.bg1); grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = theme.accent; ctx.globalAlpha = 0.22; ctx.lineWidth = 2;
+  ctx.strokeRect(36, 36, W - 72, H - 72); ctx.strokeRect(50, 50, W - 100, H - 100);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.globalAlpha = 0.08;
+  for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 4); ctx.strokeRect(-180, -180, 360, 360); }
+  ctx.restore(); ctx.globalAlpha = 1;
+  ctx.fillStyle = theme.accent; ctx.font = "bold 46px serif"; ctx.textAlign = "center"; ctx.fillText("☪", W / 2, 130);
+  ctx.font = "bold 42px Georgia, serif"; wrapCanvasText(ctx, title, W / 2, 210, W - 160, 52);
+  ctx.strokeStyle = theme.accent; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(W / 2 - 120, 290); ctx.lineTo(W / 2 + 120, 290); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.fillStyle = "#f8fafc"; ctx.font = "30px Georgia, serif"; wrapCanvasText(ctx, body, W / 2, 370, W - 170, 46);
+  ctx.fillStyle = theme.accent; ctx.font = "italic 24px sans-serif"; ctx.fillText(sub, W / 2, H - 95);
+}
+function downloadTebrikCard() {
+  const c = document.getElementById("tebrikCanvas"); if (!c) return;
+  const a = document.createElement("a"); a.download = "riyazus-salihin-tebrik-karti.png"; a.href = c.toDataURL("image/png"); a.click();
+}
+function shareTebrikCardImage() {
+  const c = document.getElementById("tebrikCanvas"); if (!c) return;
+  c.toBlob(async (blob) => {
+    if (!blob) return;
+    const file = new File([blob], "islami-tebrik-karti.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "İslami Tebrik Kartı", text: "Riyazü's-Salihin uygulamasından gönderildi" }); return; } catch (e) {}
+    }
+    downloadTebrikCard(); alert("Kart görsel (PNG) olarak cihazınıza indirildi; galeriden paylaşabilirsiniz.");
+  }, "image/png");
+}
+function renderMultimediaHub(pT, pB, pS) {
+  const listEl = document.getElementById("list"); const statsEl = document.getElementById("stats"); const lm = document.getElementById("loadMoreBtn");
+  if (lm) lm.style.display = "none";
+  const activeWp = localStorage.getItem("rs_wallpaper_id") || "none";
+  statsEl.textContent = "🎨 Multimedya • İslami Duvar Kağıtları & Paylaşılabilir Tebrik Kartları";
+  const wpGrid = ISLAMIC_WALLPAPERS.map(w => `<button type="button" onclick="selectWallpaper('${w.id}')" style="text-align:left;padding:12px;border-radius:10px;border:${activeWp === w.id ? "2px solid var(--accent)" : "1px solid rgba(255,255,255,0.15)"};background:${w.css || "rgba(255,255,255,0.05)"};color:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:74px;"><span style="font-weight:700;font-size:0.85rem;text-shadow:0 1px 3px rgba(0,0,0,0.8);">${w.name}</span><span style="font-size:0.72rem;color:${activeWp === w.id ? "#34d399" : "#cbd5e1"};">${activeWp === w.id ? "✓ Aktif Duvar Kağıdı" : "Uygula"}</span></button>`).join("");
+  const tBtns = TEBRIK_SABLONLARI.map((t, i) => `<button type="button" onclick="selectCardTemplate(${i})" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.4);background:rgba(251,191,36,0.12);color:#fbbf24;font-size:0.8rem;font-weight:600;cursor:pointer;">${t.baslik}</button>`).join("");
+  const iT = (pT || TEBRIK_SABLONLARI[0].baslik).replace(/"/g, "&quot;");
+  const iB = pB || TEBRIK_SABLONLARI[0].mesaj;
+  const iS = (pS || TEBRIK_SABLONLARI[0].alt).replace(/"/g, "&quot;");
+  listEl.innerHTML = `<div class="card" style="border:1px solid rgba(16,185,129,0.4);"><div class="card-head"><span style="color:var(--accent);font-weight:700;">🖼️ İslami Duvar Kağıtları</span><label style="background:rgba(16,185,129,0.15);color:var(--accent);border:1px solid var(--accent);padding:4px 9px;border-radius:7px;font-size:0.78rem;font-weight:600;cursor:pointer;">📁 Galeriden Seç<input type="file" accept="image/*" onchange="uploadCustomWallpaper(this)" style="display:none;" /></label></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;">${wpGrid}</div></div><div class="card" style="border:1px solid rgba(251,191,36,0.45);"><div class="card-head"><span style="color:#fbbf24;font-weight:700;">💌 Paylaşılabilir Tebrik Kartları Stüdyosu</span><span style="font-size:0.75rem;opacity:0.8;">PNG Görsel Kart</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">${tBtns}</div><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"><select id="cardThemeSelect" onchange="drawTebrikCanvas()" style="padding:8px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);">${TEBRIK_SABLONLARI.map((t, i) => `<option value="${i}">Tema: ${t.baslik}</option>`).join("")}</select><input id="cardTitleInput" type="text" value="${iT}" oninput="drawTebrikCanvas()" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);" /><textarea id="cardBodyInput" rows="3" oninput="drawTebrikCanvas()" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);">${iB}</textarea><input id="cardSubInput" type="text" value="${iS}" oninput="drawTebrikCanvas()" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);" /></div><div style="text-align:center;background:rgba(0,0,0,0.35);padding:10px;border-radius:10px;"><canvas id="tebrikCanvas" width="800" height="800" style="width:100%;max-width:360px;height:auto;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.5);"></canvas></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button type="button" onclick="shareTebrikCardImage()" style="background:#fbbf24;color:#1c1917;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">📤 Kartı Paylaş (PNG)</button><button type="button" onclick="downloadTebrikCard()" style="background:rgba(255,255,255,0.12);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:10px;border-radius:8px;font-weight:600;cursor:pointer;">⬇️ Galeriye İndir</button></div></div>`;
+  drawTebrikCanvas();
+}
+function injectHadisCardButtons() {
+  document.querySelectorAll("#list article.card").forEach(card => {
+    const actions = card.querySelector(".card-actions"); const textEl = card.querySelector(".hadis-text"); const headEl = card.querySelector(".card-head span");
+    if (actions && textEl && !actions.querySelector(".make-card-btn") && !card.innerHTML.includes("shareDuaCard") && !card.innerHTML.includes("openBookFasillar")) {
+      const btn = document.createElement("button"); btn.className = "action-btn make-card-btn"; btn.textContent = "Kart Yap 🎨";
+      btn.onclick = () => openMediaTab("Hadis-i Şerif", textEl.textContent.trim().slice(0, 260), headEl ? headEl.textContent.trim() : "Riyazü's-Salihin");
+      actions.appendChild(btn);
+    }
+  });
+}
+window.addEventListener("DOMContentLoaded", () => {
+  applySavedWallpaper();
+  const sEl = document.getElementById("searchScope"); const qEl = document.getElementById("searchInput");
+  if (sEl) sEl.addEventListener("change", () => { if (sEl.value === "dua") renderDuaKardesligi(); if (sEl.value === "media") renderMultimediaHub(); });
+  if (qEl) qEl.addEventListener("input", () => { if (document.getElementById("searchScope")?.value === "dua") renderDuaKardesligi(); });
+  const lEl = document.getElementById("list");
+  if (lEl) { new MutationObserver(() => injectHadisCardButtons()).observe(lEl, { childList: true }); injectHadisCardButtons(); }
 });
 </script>
 
