@@ -74,7 +74,7 @@
         <option value="all">Metin + Ravî</option>
         <option value="ravi">Sadece Ravî / Başlangıç</option>
         <option value="exact">Tam Kelime</option>
-      </select>
+      <option value="fihrist">8. Cilt Fihrist (İndeks)</option></select>
       <select id="filterSelect">
         <option value="all">Tümü</option>
         <option value="fav">Kayıtlılar (★)</option>
@@ -317,6 +317,81 @@
     document.getElementById('filterSelect').addEventListener('change', applyFilter);
     document.getElementById('loadMoreBtn').addEventListener('click', () => { currentLimit += pageSize; render(); });
     init();
+
+let allFihrist = [];
+let fihristLoaded = false;
+
+async function ensureFihrist() {
+  if (fihristLoaded) return;
+  try {
+    const r = await fetch("fihrist.json");
+    allFihrist = await r.json();
+    fihristLoaded = true;
+  } catch (e) { console.error("Fihrist yüklenemedi:", e); }
+}
+
+function copyFihrist(id, btn) {
+  const item = allFihrist.find(x => x.id === id);
+  if (!item) return;
+  const refs = item.referanslar.map(r => `Cilt ${r.cilt_romen} (${r.cilt}), s. ${r.sayfalar.join(", ")}`).join(" | ");
+  navigator.clipboard.writeText(`${item.konu}\nReferans: ${refs}\n(${item.bolum})`);
+  const old = btn.textContent; btn.textContent = "✓";
+  setTimeout(() => btn.textContent = old, 1200);
+}
+
+const origApplyFilter = typeof applyFilter === "function" ? applyFilter : null;
+const origRender = typeof render === "function" ? render : null;
+
+applyFilter = async function() {
+  const scope = document.getElementById("searchScope").value;
+  if (scope !== "fihrist") {
+    if (origApplyFilter) origApplyFilter();
+    return;
+  }
+  await ensureFihrist();
+  const q = document.getElementById("searchInput").value.trim().toLocaleLowerCase("tr-TR");
+  const bolumVal = document.getElementById("bolumSelect").value;
+  
+  filtered = allFihrist.filter(item => {
+    if (bolumVal !== "all" && bolumVal.length === 1 && item.harf !== bolumVal) return false;
+    if (q && !item.konu.toLocaleLowerCase("tr-TR").includes(q)) return false;
+    return true;
+  });
+  currentLimit = typeof pageSize !== "undefined" ? pageSize : 40;
+  render();
+};
+
+render = function() {
+  const scope = document.getElementById("searchScope").value;
+  if (scope !== "fihrist") {
+    if (origRender) origRender();
+    return;
+  }
+  const list = document.getElementById("list");
+  const q = document.getElementById("searchInput").value.trim();
+  const slice = filtered.slice(0, currentLimit);
+  document.getElementById("stats").textContent = `${filtered.length} fihrist maddesi listeleniyor (Toplam ${allFihrist.length})`;
+  list.innerHTML = slice.map(item => {
+    const badges = item.referanslar.map(r => 
+      `<span style="display:inline-block;background:rgba(16,185,129,0.15);color:var(--accent);border:1px solid var(--border);padding:2px 8px;border-radius:6px;font-size:0.78rem;margin:2px 4px 2px 0;font-weight:600;">Cilt ${r.cilt_romen} (${r.cilt}) • s. ${r.sayfalar.join(", ")}</span>`
+    ).join("");
+    const konuHtml = typeof highlightText === "function" ? highlightText(item.konu, q) : item.konu;
+    return `
+      <article class="card">
+        <div class="card-head">
+          <span>#${item.id} • ${item.bolum} ${item.harf ? "(" + item.harf + ")" : ""}</span>
+          <div class="card-actions">
+            <button class="action-btn" onclick="copyFihrist(${item.id}, this)">Kopyala</button>
+          </div>
+        </div>
+        <div class="hadis-text">${konuHtml}</div>
+        <div class="kaynak">${badges}</div>
+      </article>
+    `;
+  }).join("");
+  document.getElementById("loadMoreBtn").style.display = filtered.length > currentLimit ? "block" : "none";
+};
+
   </script>
 </body>
 </html>
