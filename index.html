@@ -879,26 +879,165 @@ function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
   }
   ctx.fillText(line.trim(), x, curY); return curY;
 }
-function drawTebrikCanvas() {
-  const canvas = document.getElementById("tebrikCanvas"); if (!canvas) return;
-  const ctx = canvas.getContext("2d"); const W = canvas.width, H = canvas.height;
-  const theme = TEBRIK_SABLONLARI[parseInt(document.getElementById("cardThemeSelect")?.value || "0", 10)] || TEBRIK_SABLONLARI[0];
-  const title = document.getElementById("cardTitleInput")?.value || theme.baslik;
-  const body = document.getElementById("cardBodyInput")?.value || theme.mesaj;
-  const sub = document.getElementById("cardSubInput")?.value || theme.alt;
-  const grad = ctx.createLinearGradient(0, 0, W, H); grad.addColorStop(0, theme.bg1); grad.addColorStop(1, theme.bg2);
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = theme.accent; ctx.globalAlpha = 0.22; ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, W - 72, H - 72); ctx.strokeRect(50, 50, W - 100, H - 100);
-  ctx.save(); ctx.translate(W / 2, H / 2); ctx.globalAlpha = 0.08;
-  for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 4); ctx.strokeRect(-180, -180, 360, 360); }
-  ctx.restore(); ctx.globalAlpha = 1;
-  ctx.fillStyle = theme.accent; ctx.font = "bold 46px serif"; ctx.textAlign = "center"; ctx.fillText("☪", W / 2, 130);
-  ctx.font = "bold 42px Georgia, serif"; wrapCanvasText(ctx, title, W / 2, 210, W - 160, 52);
-  ctx.strokeStyle = theme.accent; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(W / 2 - 120, 290); ctx.lineTo(W / 2 + 120, 290); ctx.stroke(); ctx.globalAlpha = 1;
-  ctx.fillStyle = "#f8fafc"; ctx.font = "30px Georgia, serif"; wrapCanvasText(ctx, body, W / 2, 370, W - 170, 46);
-  ctx.fillStyle = theme.accent; ctx.font = "italic 24px sans-serif"; ctx.fillText(sub, W / 2, H - 95);
+
+const SAHIFE_RATIOS = {
+  "1:1": { label: "1:1 Kare (1080×1080)", w: 1080, h: 1080 },
+  "3:4": { label: "3:4 Sahife (1080×1440)", w: 1080, h: 1440 },
+  "9:16": { label: "9:16 Hikâye (1080×1920)", w: 1080, h: 1920 }
+};
+let ACTIVE_SAHIFE_RATIO = "3:4";
+
+const SAHIFE_THEMES = [
+  { id: "parsomen", name: "Müzehhep Parşömen", bg1: "#f5ebd6", bg2: "#e6d3ad", text: "#1c1917", accent: "#92400e", border: "#b45309" },
+  { id: "zumrut", name: "Osmanlı Zümrüt & Altın", bg1: "#063726", bg2: "#021810", text: "#f8fafc", accent: "#fbbf24", border: "#d97706" },
+  { id: "lacivert", name: "Tezhip Lacivert & Varak", bg1: "#172554", bg2: "#090d24", text: "#f8fafc", accent: "#f59e0b", border: "#fbbf24" },
+  { id: "kabe", name: "Kâbe Siyah & Sırma", bg1: "#18181b", bg2: "#09090b", text: "#fafaf9", accent: "#eab308", border: "#ca8a04" },
+  { id: "bordo", name: "Selçuklu Bordo & Altın", bg1: "#450a0a", bg2: "#1c0404", text: "#fef2f2", accent: "#fcd34d", border: "#f59e0b" }
+];
+
+function setSahifeRatio(ratio) {
+  if (!SAHIFE_RATIOS[ratio]) return;
+  ACTIVE_SAHIFE_RATIO = ratio;
+  const c = document.getElementById("tebrikCanvas");
+  if (c) {
+    c.width = SAHIFE_RATIOS[ratio].w;
+    c.height = SAHIFE_RATIOS[ratio].h;
+  }
+  document.querySelectorAll(".ratio-pill").forEach(btn => {
+    const active = btn.dataset.ratio === ratio;
+    btn.style.background = active ? "#fbbf24" : "rgba(255,255,255,0.08)";
+    btn.style.color = active ? "#1c1917" : "inherit";
+    btn.style.fontWeight = active ? "700" : "500";
+  });
+  drawTebrikCanvas();
 }
+
+function wrapSahifeLines(ctx, text, maxWidth) {
+  const paragraphs = text.split(/\n+/);
+  const lines = [];
+  for (const p of paragraphs) {
+    const words = p.trim().split(/\s+/);
+    let line = "";
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line ? line + " " + words[n] : words[n];
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        lines.push(line);
+        line = words[n];
+      } else {
+        line = testLine;
+      }
+    }
+    if (line) lines.push(line);
+    lines.push("");
+  }
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  return lines;
+}
+
+function drawTebrikCanvas() {
+  const canvas = document.getElementById("tebrikCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const themeIdx = parseInt(document.getElementById("cardThemeSelect")?.value || "0", 10);
+  const theme = SAHIFE_THEMES[themeIdx] || SAHIFE_THEMES[0];
+  const title = (document.getElementById("cardTitleInput")?.value || "Hadis-i Şerif").trim();
+  const body = (document.getElementById("cardBodyInput")?.value || "").trim();
+  const sub = (document.getElementById("cardSubInput")?.value || "Riyazü's-Salihin").trim();
+
+  // Arka plan degrade + parşömen/varak dokusu
+  const grad = ctx.createRadialGradient(W * 0.5, H * 0.35, W * 0.1, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+  grad.addColorStop(0, theme.bg1);
+  grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Sahife dış & iç altın cetvel çerçeveleri
+  const pad1 = Math.round(W * 0.045);
+  const pad2 = Math.round(W * 0.062);
+  ctx.strokeStyle = theme.border;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(pad1, pad1, W - pad1 * 2, H - pad1 * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(pad2, pad2, W - pad2 * 2, H - pad2 * 2);
+
+  // Köşe müzehhep yıldız rozetleri
+  ctx.globalAlpha = 0.45;
+  const corners = [[pad2, pad2], [W - pad2, pad2], [pad2, H - pad2], [W - pad2, H - pad2]];
+  for (const [cx, cy] of corners) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = theme.accent;
+    for (let r = 0; r < 2; r++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-10, -10, 20, 20);
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+
+  // Üst Sahife Başlık Süsü (Serlevha)
+  const topY = Math.round(H * 0.13);
+  ctx.fillStyle = theme.accent;
+  ctx.font = `bold ${Math.round(W * 0.045)}px serif`;
+  ctx.textAlign = "center";
+  ctx.fillText("﷽", W / 2, topY);
+
+  ctx.font = `bold ${Math.round(W * 0.042)}px Georgia, serif`;
+  ctx.fillText(title, W / 2, topY + Math.round(H * 0.055));
+
+  // Ayırıcı müzehhep çizgi
+  const lineY = topY + Math.round(H * 0.082);
+  ctx.strokeStyle = theme.accent;
+  ctx.globalAlpha = 0.65;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.28, lineY);
+  ctx.lineTo(W * 0.72, lineY);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Metin uzunluğuna göre otomatik font ölçekleme (taşmayı önler)
+  const maxTextW = W - pad2 * 3.2;
+  const availH = H * 0.56;
+  let fontSize = Math.round(W * (body.length > 350 ? 0.028 : body.length > 200 ? 0.033 : 0.038));
+  let lines = [];
+  let lineHeight = Math.round(fontSize * 1.52);
+
+  while (fontSize >= 20) {
+    ctx.font = `${fontSize}px Georgia, serif`;
+    lines = wrapSahifeLines(ctx, body, maxTextW);
+    lineHeight = Math.round(fontSize * 1.52);
+    if (lines.length * lineHeight <= availH) break;
+    fontSize -= 2;
+  }
+
+  // Metni dikey merkezde sahifeye yerleştir
+  const totalTextH = lines.length * lineHeight;
+  let curY = lineY + Math.max(Math.round(H * 0.055), (availH - totalTextH) / 2 + fontSize);
+  ctx.fillStyle = theme.text;
+  ctx.font = `${fontSize}px Georgia, serif`;
+  for (const ln of lines) {
+    if (ln) ctx.fillText(ln, W / 2, curY);
+    curY += lineHeight;
+  }
+
+  // Alt Hatime (Kaynak & İmza)
+  const botY = H - pad2 - Math.round(H * 0.045);
+  ctx.strokeStyle = theme.accent;
+  ctx.globalAlpha = 0.4;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.35, botY - Math.round(H * 0.032));
+  ctx.lineTo(W * 0.65, botY - Math.round(H * 0.032));
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = theme.accent;
+  ctx.font = `italic bold ${Math.round(W * 0.027)}px Georgia, serif`;
+  ctx.fillText(sub, W / 2, botY);
+}
+
 function downloadTebrikCard() {
   const c = document.getElementById("tebrikCanvas"); if (!c) return;
   const a = document.createElement("a"); a.download = "riyazus-salihin-tebrik-karti.png"; a.href = c.toDataURL("image/png"); a.click();
@@ -924,7 +1063,33 @@ function renderMultimediaHub(pT, pB, pS) {
   const iT = (pT || TEBRIK_SABLONLARI[0].baslik).replace(/"/g, "&quot;");
   const iB = pB || TEBRIK_SABLONLARI[0].mesaj;
   const iS = (pS || TEBRIK_SABLONLARI[0].alt).replace(/"/g, "&quot;");
-  listEl.innerHTML = `<div class="card" style="border:1px solid rgba(16,185,129,0.4);"><div class="card-head"><span style="color:var(--accent);font-weight:700;">🖼️ İslami Duvar Kağıtları</span><label style="background:rgba(16,185,129,0.15);color:var(--accent);border:1px solid var(--accent);padding:4px 9px;border-radius:7px;font-size:0.78rem;font-weight:600;cursor:pointer;">📁 Galeriden Seç<input type="file" accept="image/*" onchange="uploadCustomWallpaper(this)" style="display:none;" /></label></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;">${wpGrid}</div></div><div class="card" style="border:1px solid rgba(251,191,36,0.45);"><div class="card-head"><span style="color:#fbbf24;font-weight:700;">💌 Paylaşılabilir Tebrik Kartları Stüdyosu</span><span style="font-size:0.75rem;opacity:0.8;">PNG Görsel Kart</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">${tBtns}</div><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"><select id="cardThemeSelect" onchange="drawTebrikCanvas()" style="padding:8px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);">${TEBRIK_SABLONLARI.map((t, i) => `<option value="${i}">Tema: ${t.baslik}</option>`).join("")}</select><input id="cardTitleInput" type="text" value="${iT}" oninput="drawTebrikCanvas()" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);" /><textarea id="cardBodyInput" rows="3" oninput="drawTebrikCanvas()" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);">${iB}</textarea><input id="cardSubInput" type="text" value="${iS}" oninput="drawTebrikCanvas()" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);" /></div><div style="text-align:center;background:rgba(0,0,0,0.35);padding:10px;border-radius:10px;"><canvas id="tebrikCanvas" width="800" height="800" style="width:100%;max-width:360px;height:auto;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.5);"></canvas></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button type="button" onclick="shareTebrikCardImage()" style="background:#fbbf24;color:#1c1917;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">📤 Kartı Paylaş (PNG)</button><button type="button" onclick="downloadTebrikCard()" style="background:rgba(255,255,255,0.12);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:10px;border-radius:8px;font-weight:600;cursor:pointer;">⬇️ Galeriye İndir</button></div></div>`;
+  listEl.innerHTML = `<div class="card" style="border:1px solid rgba(16,185,129,0.4);"><div class="card-head"><span style="color:var(--accent);font-weight:700;">🖼️ İslami Duvar Kağıtları</span><label style="background:rgba(16,185,129,0.15);color:var(--accent);border:1px solid var(--accent);padding:4px 9px;border-radius:7px;font-size:0.78rem;font-weight:600;cursor:pointer;">📁 Galeriden Seç<input type="file" accept="image/*" onchange="uploadCustomWallpaper(this)" style="display:none;" /></label></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;">${wpGrid}</div></div><div class="card" style="border:1px solid rgba(251,191,36,0.45);">
+      <div class="card-head">
+        <span style="color:#fbbf24;font-weight:700;">📜 Sahife Görsel Kart Stüdyosu</span>
+        <span style="font-size:0.75rem;opacity:0.8;">1:1 • 3:4 • 9:16</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;">
+        <button type="button" class="ratio-pill" data-ratio="1:1" onclick="setSahifeRatio('1:1')" style="padding:7px 6px;border-radius:8px;border:1px solid rgba(251,191,36,0.4);background:rgba(255,255,255,0.08);color:inherit;font-size:0.78rem;cursor:pointer;">⬜ 1:1 Kare</button>
+        <button type="button" class="ratio-pill" data-ratio="3:4" onclick="setSahifeRatio('3:4')" style="padding:7px 6px;border-radius:8px;border:1px solid rgba(251,191,36,0.4);background:#fbbf24;color:#1c1917;font-weight:700;font-size:0.78rem;cursor:pointer;">📜 3:4 Sahife</button>
+        <button type="button" class="ratio-pill" data-ratio="9:16" onclick="setSahifeRatio('9:16')" style="padding:7px 6px;border-radius:8px;border:1px solid rgba(251,191,36,0.4);background:rgba(255,255,255,0.08);color:inherit;font-size:0.78rem;cursor:pointer;">📱 9:16 Hikâye</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${tBtns}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <select id="cardThemeSelect" onchange="drawTebrikCanvas()" style="padding:8px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);">
+          ${SAHIFE_THEMES.map((t, i) => `<option value="${i}">Sahife Dokusu: ${t.name}</option>`).join("")}
+        </select>
+        <input id="cardTitleInput" type="text" value="${iT}" oninput="drawTebrikCanvas()" placeholder="Serlevha / Başlık" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);" />
+        <textarea id="cardBodyInput" rows="4" oninput="drawTebrikCanvas()" placeholder="Hadis-i Şerif veya tebrik metni..." style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);">${iB}</textarea>
+        <input id="cardSubInput" type="text" value="${iS}" oninput="drawTebrikCanvas()" placeholder="Kaynak / Hatime" style="padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.15);" />
+      </div>
+      <div style="text-align:center;background:rgba(0,0,0,0.35);padding:10px;border-radius:10px;">
+        <canvas id="tebrikCanvas" width="1080" height="1440" style="width:100%;max-width:340px;height:auto;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.5);"></canvas>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button type="button" onclick="shareTebrikCardImage()" style="background:#fbbf24;color:#1c1917;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">📤 Sahifeyi Paylaş (PNG)</button>
+        <button type="button" onclick="downloadTebrikCard()" style="background:rgba(255,255,255,0.12);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:10px;border-radius:8px;font-weight:600;cursor:pointer;">⬇️ Galeriye İndir</button>
+      </div>
+    </div>`;
   drawTebrikCanvas();
 }
 function injectHadisCardButtons() {
@@ -932,7 +1097,7 @@ function injectHadisCardButtons() {
     const actions = card.querySelector(".card-actions"); const textEl = card.querySelector(".hadis-text"); const headEl = card.querySelector(".card-head span");
     if (actions && textEl && !actions.querySelector(".make-card-btn") && !card.innerHTML.includes("shareDuaCard") && !card.innerHTML.includes("openBookFasillar")) {
       const btn = document.createElement("button"); btn.className = "action-btn make-card-btn"; btn.textContent = "Kart Yap 🎨";
-      btn.onclick = () => openMediaTab("Hadis-i Şerif", textEl.textContent.trim().slice(0, 260), headEl ? headEl.textContent.trim() : "Riyazü's-Salihin");
+      btn.onclick = () => openMediaTab("Hadis-i Şerif", textEl.textContent.trim().slice(0, 480), headEl ? headEl.textContent.trim() : "Riyazü's-Salihin");
       actions.appendChild(btn);
     }
   });
