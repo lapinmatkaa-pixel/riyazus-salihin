@@ -311,10 +311,10 @@
       document.getElementById('loadMoreBtn').style.display = filtered.length > currentLimit ? 'block' : 'none';
     }
 
-    document.getElementById('searchInput').addEventListener('input', applyFilter);
-    document.getElementById('bolumSelect').addEventListener('change', applyFilter);
-    document.getElementById('searchScope').addEventListener('change', applyFilter);
-    document.getElementById('filterSelect').addEventListener('change', applyFilter);
+    document.getElementById('searchInput').addEventListener('input', () => applyFilter());
+    document.getElementById('bolumSelect').addEventListener('change', () => applyFilter());
+    document.getElementById('searchScope').addEventListener('change', () => applyFilter());
+    document.getElementById('filterSelect').addEventListener('change', () => applyFilter());
     document.getElementById('loadMoreBtn').addEventListener('click', () => { currentLimit += pageSize; render(); });
     init();
 
@@ -354,6 +354,7 @@ function jumpFromFihrist(id, cilt, sayfaStr) {
     savedFilterOptions = "";
   }
   scopeEl.value = "all";
+  if (window.savedBolumOptions) { bolumEl.innerHTML = window.savedBolumOptions; window.savedBolumOptions = ""; }
   bolumEl.value = "all";
   filterEl.value = "all";
 
@@ -410,11 +411,23 @@ applyFilter = async function() {
       filterEl.innerHTML = savedFilterOptions;
       savedFilterOptions = "";
     }
+    if (window.savedBolumOptions) {
+      document.getElementById("bolumSelect").innerHTML = window.savedBolumOptions;
+      window.savedBolumOptions = "";
+    }
     if (origApplyFilter) origApplyFilter();
     return;
   }
 
+  document.getElementById("stats").textContent = "8. Cilt Fihrist yükleniyor...";
   await ensureFihrist();
+
+  const bolumEl = document.getElementById("bolumSelect");
+  if (!window.savedBolumOptions) {
+    window.savedBolumOptions = bolumEl.innerHTML;
+    const harfler = [...new Set(allFihrist.map(x => x.harf).filter(Boolean))].sort((a,b) => a.localeCompare(b, "tr"));
+    bolumEl.innerHTML = `<option value="all">Tüm Harfler (${harfler.length})</option>` + harfler.map(h => `<option value="${h}">${h} Harfi</option>`).join("");
+  }
 
   // Fihrist modunda 3. açılır menüyü (filterSelect) Fihrist Bölümleri filtresine dönüştür
   if (!savedFilterOptions) {
