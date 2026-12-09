@@ -66,20 +66,25 @@
         <button class="tool-btn" onclick="changeFont(0.08)">A+</button>
       <button id="duaQuickBtn" onclick="openDuaTab()" style="background:rgba(16,185,129,0.16);color:var(--accent);border:1px solid var(--accent);padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤲 Dua</button>
       <button id="mediaQuickBtn" onclick="openMediaTab()" style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid #fbbf24;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🎨 Multimedya</button>
+      <button id="booksQuickBtn" onclick="openRivayetBooks()" style="background:rgba(59,130,246,0.16);color:#60a5fa;border:1px solid #60a5fa;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📚 Kitaplar</button>
       </div>
     </div>
     <div class="progress-wrap" title="Okuma İlerlemesi"><div class="progress-bar" id="progressBar"></div></div>
     <div class="controls">
       <input type="search" id="searchInput" placeholder="Hadis no, kelime veya ravî ara (örn: niyet, 3, Ebû Hüreyre)...">
-      <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option>  <option value="books">📚 Hadis Rivâyet Kitapları</option>
-        <option value="dua">🤲 Dua Kardeşliği</option>
-  <option value="media">🎨 Multimedya & Tebrik Kartları</option>
+      <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option>  
+        
+  
       </select>
       <select id="searchScope">
         <option value="all">Metin + Ravî</option>
         <option value="ravi">Sadece Ravî / Başlangıç</option>
         <option value="exact">Tam Kelime</option>
-      <option value="fihrist">8. Cilt Fihrist (İndeks)</option></select>
+      <option value="fihrist">8. Cilt Fihrist (İndeks)</option>
+  <option value="books">📚 Hadis Rivâyet Kitapları</option>
+  <option value="dua">🤲 Dua Kardeşliği</option>
+  <option value="media">🎨 Multimedya & Tebrik Kartları</option>
+</select>
       <select id="filterSelect">
         <option value="all">Tümü</option>
         <option value="fav">Kayıtlılar (★)</option>
