@@ -64,12 +64,14 @@
         <button class="tool-btn" onclick="cycleTheme()" id="themeBtn">🌓 Tema</button>
         <button class="tool-btn" onclick="changeFont(-0.08)">A-</button>
         <button class="tool-btn" onclick="changeFont(0.08)">A+</button>
+      <button id="duaQuickBtn" onclick="openDuaTab()" style="background:rgba(16,185,129,0.16);color:var(--accent);border:1px solid var(--accent);padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤲 Dua</button>
       </div>
     </div>
     <div class="progress-wrap" title="Okuma İlerlemesi"><div class="progress-bar" id="progressBar"></div></div>
     <div class="controls">
       <input type="search" id="searchInput" placeholder="Hadis no, kelime veya ravî ara (örn: niyet, 3, Ebû Hüreyre)...">
-      <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option></select>
+      <select id="bolumSelect"><option value="all">Tüm Bölümler (21)</option>  <option value="dua">🤲 Dua Kardeşliği</option>
+      </select>
       <select id="searchScope">
         <option value="all">Metin + Ravî</option>
         <option value="ravi">Sadece Ravî / Başlangıç</option>
@@ -508,6 +510,224 @@ window.addEventListener("DOMContentLoaded", () => {
         }
         await applyFilter();
       }
+    });
+  }
+});
+</script>
+
+
+<script>
+const DUA_CLOUD_ENDPOINT = ""; // Canlı ortak pano için Firebase/REST URL alanı
+
+const VARSAYILAN_DUALAR = [
+  { id: "d1", isim: "Riyazü's-Salihin (#1467)", metin: "Allah'ım! Bize dünyada iyilik ve güzellik, ahirette de iyilik ve güzellik ver; bizi cehennem azabından koru.", amin: 124, tarih: "Hadis Duası", sabit: true },
+  { id: "d2", isim: "Riyazü's-Salihin (#1471)", metin: "Allah'ım! Senden hidayet, takva, iffet ve gönül zenginliği isterim.", amin: 98, tarih: "Hadis Duası", sabit: true },
+  { id: "d3", isim: "Mümin Kardeşlerimiz", metin: "Hastalarımıza acil şifalar, darda olan kardeşlerimize genişlik, ilim yolunda olanlara zihin açıklığı ihsan eyle.", amin: 215, tarih: "Ortak Niyet", sabit: false }
+];
+
+function getLocalDualar() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("rs_dualar_v1") || "null");
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+  } catch (e) {}
+  localStorage.setItem("rs_dualar_v1", JSON.stringify(VARSAYILAN_DUALAR));
+  return VARSAYILAN_DUALAR;
+}
+
+function saveLocalDualar(list) {
+  localStorage.setItem("rs_dualar_v1", JSON.stringify(list));
+}
+
+(function checkSharedDuaParam() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get("dua");
+    if (shared) {
+      const parts = decodeURIComponent(shared).split("|");
+      const isim = (parts[0] || "Bir Mümin Kardeşimiz").slice(0, 60);
+      const metin = (parts[1] || parts[0] || "").slice(0, 400);
+      if (metin) {
+        const list = getLocalDualar();
+        if (!list.some(x => x.metin === metin)) {
+          list.unshift({
+            id: "sh_" + Date.now(),
+            isim: isim,
+            metin: metin,
+            amin: 1,
+            tarih: "Paylaşılan İstek",
+            sabit: false
+          });
+          saveLocalDualar(list);
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+        window.addEventListener("DOMContentLoaded", () => openDuaTab());
+      }
+    }
+  } catch (e) {}
+})();
+
+function openDuaTab() {
+  const scopeEl = document.getElementById("searchScope");
+  if (scopeEl) {
+    scopeEl.value = "dua";
+    renderDuaKardesligi();
+  }
+}
+
+async function addNewDua() {
+  const isimEl = document.getElementById("duaIsimInput");
+  const metinEl = document.getElementById("duaMetinInput");
+  const isim = (isimEl.value.trim() || "Bir Mümin Kardeşimiz").slice(0, 60);
+  const metin = metinEl.value.trim().slice(0, 450);
+  if (!metin) {
+    metinEl.focus();
+    return;
+  }
+  const yeniDua = {
+    id: "u_" + Date.now(),
+    isim: isim,
+    metin: metin,
+    amin: 1,
+    tarih: new Date().toLocaleDateString("tr-TR"),
+    sabit: false
+  };
+  const list = getLocalDualar();
+  list.unshift(yeniDua);
+  saveLocalDualar(list);
+
+  if (DUA_CLOUD_ENDPOINT) {
+    try {
+      await fetch(DUA_CLOUD_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(yeniDua)
+      });
+    } catch (e) {}
+  }
+
+  isimEl.value = "";
+  metinEl.value = "";
+  renderDuaKardesligi();
+}
+
+async function incrementAmin(id, btn) {
+  const list = getLocalDualar();
+  const item = list.find(x => x.id === id);
+  if (item) {
+    item.amin = (item.amin || 0) + 1;
+    saveLocalDualar(list);
+    if (DUA_CLOUD_ENDPOINT && !String(id).startsWith("d")) {
+      try {
+        const base = DUA_CLOUD_ENDPOINT.replace(/\.json$/, "");
+        await fetch(`${base}/${id}/amin.json`, {
+          method: "PUT",
+          body: JSON.stringify(item.amin)
+        });
+      } catch (e) {}
+    }
+    btn.innerHTML = `🤲 Âmin (${item.amin}) ✓`;
+    btn.style.background = "var(--accent)";
+    btn.style.color = "#062016";
+  }
+}
+
+function shareDuaCard(id, btn) {
+  const item = getLocalDualar().find(x => x.id === id);
+  if (!item) return;
+  const payload = encodeURIComponent(`${item.isim}|${item.metin}`);
+  const baseUrl = window.location.origin.startsWith("http")
+    ? `${window.location.origin}${window.location.pathname}?dua=${payload}`
+    : `https://lapinmatkaa-pixel.github.io/riyazus-salihin/?dua=${payload}`;
+  const shareText = `🤲 Dua Kardeşliği İsteği\n\n"${item.metin}"\n— ${item.isim}\n\nDua etmek ve Âmin demek için:\n${baseUrl}`;
+
+  if (navigator.share) {
+    navigator.share({ title: "Dua Kardeşliği", text: shareText }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(shareText);
+    const old = btn.textContent;
+    btn.textContent = "Bağlantı Kopyalandı ✓";
+    setTimeout(() => btn.textContent = old, 1500);
+  }
+}
+
+async function renderDuaKardesligi() {
+  const listEl = document.getElementById("list");
+  const statsEl = document.getElementById("stats");
+  const loadMoreEl = document.getElementById("loadMoreBtn");
+  if (loadMoreEl) loadMoreEl.style.display = "none";
+
+  let dualar = getLocalDualar();
+
+  if (DUA_CLOUD_ENDPOINT) {
+    try {
+      const r = await fetch(DUA_CLOUD_ENDPOINT);
+      const remoteObj = await r.json();
+      if (remoteObj && typeof remoteObj === "object") {
+        const remoteList = Object.entries(remoteObj).map(([k, v]) => ({ ...v, id: k }));
+        const existingTexts = new Set(dualar.map(x => x.metin));
+        remoteList.forEach(item => {
+          if (item && item.metin && !existingTexts.has(item.metin)) {
+            dualar.unshift(item);
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  const q = (document.getElementById("searchInput")?.value || "").trim().toLocaleLowerCase("tr-TR");
+  if (q) {
+    dualar = dualar.filter(d =>
+      d.metin.toLocaleLowerCase("tr-TR").includes(q) ||
+      d.isim.toLocaleLowerCase("tr-TR").includes(q)
+    );
+  }
+
+  statsEl.textContent = `🤲 Dua Kardeşliği • ${dualar.length} dua kaydı (${DUA_CLOUD_ENDPOINT ? "Canlı + Yerel" : "Yerel & Paylaşımlı Mod"})`;
+
+  const formHtml = `
+    <div class="card" style="border:1px solid var(--accent);background:rgba(16,185,129,0.06);">
+      <div class="card-head">
+        <span style="color:var(--accent);font-weight:700;">🤲 Yeni Dua İsteği Ekle & Paylaş</span>
+        <span style="font-size:0.75rem;opacity:0.8;">Gıyabında Dua</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        <input id="duaIsimInput" type="text" placeholder="İsim veya Rumuz (İsteğe bağlı, örn: Ahmet)" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.25);color:inherit;font-size:0.9rem;" />
+        <textarea id="duaMetinInput" rows="2" placeholder="Dua niyetinizi yazın (örn: Şifa, hayırlı kapılar, ilim ve bereket için...)" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.25);color:inherit;font-size:0.9rem;resize:vertical;"></textarea>
+        <button type="button" onclick="addNewDua()" style="background:var(--accent);color:#052015;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">🤲 Dua Listesine Ekle</button>
+      </div>
+    </div>
+  `;
+
+  const cardsHtml = dualar.map(d => `
+    <article class="card">
+      <div class="card-head">
+        <span>👤 ${d.isim} • ${d.tarih || ""}</span>
+        <div class="card-actions">
+          <button class="action-btn" onclick="shareDuaCard('${d.id}', this)">Paylaş ↗</button>
+        </div>
+      </div>
+      <div class="hadis-text" style="margin:8px 0;">“${d.metin}”</div>
+      <div class="kaynak" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+        <button type="button" onclick="incrementAmin('${d.id}', this)" style="background:rgba(16,185,129,0.15);color:var(--accent);border:1px solid var(--accent);padding:5px 12px;border-radius:8px;font-weight:600;cursor:pointer;">🤲 Âmin (${d.amin || 1})</button>
+        <span style="font-size:0.75rem;opacity:0.7;">Müminin duası makbuldür</span>
+      </div>
+    </article>
+  `).join("");
+
+  listEl.innerHTML = formHtml + cardsHtml;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const scopeEl = document.getElementById("searchScope");
+  const searchEl = document.getElementById("searchInput");
+  if (scopeEl) {
+    scopeEl.addEventListener("change", () => {
+      if (scopeEl.value === "dua") renderDuaKardesligi();
+    });
+  }
+  if (searchEl) {
+    searchEl.addEventListener("input", () => {
+      if (document.getElementById("searchScope")?.value === "dua") renderDuaKardesligi();
     });
   }
 });
