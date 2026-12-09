@@ -320,6 +320,7 @@
 
 let allFihrist = [];
 let fihristLoaded = false;
+let savedFilterOptions = "";
 
 async function ensureFihrist() {
   if (fihristLoaded) return;
@@ -339,20 +340,88 @@ function copyFihrist(id, btn) {
   setTimeout(() => btn.textContent = old, 1200);
 }
 
+// Cilt + Sayfa ve Konu Başlığı üzerinden ilgili hadise yönlendirme
+function jumpFromFihrist(id, cilt, sayfaStr) {
+  const item = allFihrist.find(x => x.id === id);
+  const scopeEl = document.getElementById("searchScope");
+  const filterEl = document.getElementById("filterSelect");
+  const bolumEl = document.getElementById("bolumSelect");
+  const searchEl = document.getElementById("searchInput");
+
+  // Filtre menüsünü eski haline döndür
+  if (savedFilterOptions) {
+    filterEl.innerHTML = savedFilterOptions;
+    savedFilterOptions = "";
+  }
+  scopeEl.value = "all";
+  bolumEl.value = "all";
+  filterEl.value = "all";
+
+  // 7 ciltlik tahmini hadis konumu (1890 hadis / 7 cilt ~ 270 hadis/cilt)
+  const sayfaNo = parseInt(String(sayfaStr).replace(/[^0-9]/g, ""), 10) || 1;
+  const cNo = Number(cilt) || 1;
+  const estId = Math.max(1, Math.min(allHadisler.length, Math.round(((cNo - 1) + Math.min(sayfaNo, 600) / 600) * (allHadisler.length / 7))));
+
+  // Konu başlığındaki anlamlı kelimelerle Fuse.js araması yap
+  let targetHadis = null;
+  if (item && typeof fuse !== "undefined" && fuse) {
+    const cleanQuery = item.konu.replace(/\(.*?\)/g, "").replace(/[0-9.,;:!?]/g, " ").trim();
+    const hits = fuse.search(cleanQuery);
+    if (hits.length > 0) {
+      // Tahmini cilt konumuna en yakın eşleşmeyi seç
+      hits.sort((a, b) => Math.abs(a.item.id - estId) - Math.abs(b.item.id - estId));
+      targetHadis = hits[0].item;
+    }
+  }
+
+  if (!targetHadis) {
+    targetHadis = allHadisler.find(h => h.id >= estId) || allHadisler[estId - 1];
+  }
+
+  if (targetHadis) {
+    searchEl.value = targetHadis.id;
+    if (origApplyFilter) origApplyFilter();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
 const origApplyFilter = typeof applyFilter === "function" ? applyFilter : null;
 const origRender = typeof render === "function" ? render : null;
 
 applyFilter = async function() {
-  const scope = document.getElementById("searchScope").value;
+  const scopeEl = document.getElementById("searchScope");
+  const filterEl = document.getElementById("filterSelect");
+  const scope = scopeEl.value;
+
   if (scope !== "fihrist") {
+    if (savedFilterOptions) {
+      filterEl.innerHTML = savedFilterOptions;
+      savedFilterOptions = "";
+    }
     if (origApplyFilter) origApplyFilter();
     return;
   }
+
   await ensureFihrist();
+
+  // Fihrist modunda 3. açılır menüyü (filterSelect) Fihrist Bölümleri filtresine dönüştür
+  if (!savedFilterOptions) {
+    savedFilterOptions = filterEl.innerHTML;
+    filterEl.innerHTML = `
+      <option value="all">Tüm Fihrist Bölümleri</option>
+      <option value="Genel Fihrist">Genel Fihrist (A-Z)</option>
+      <option value="Hadisler ve Âyetler Fihristi">Hadisler ve Âyetler Fihristi</option>
+      <option value="Sahâbîler Fihristi">Sahâbîler Fihristi</option>
+      <option value="Bölüm Başlıkları Fihristi">Bölüm Başlıkları Fihristi</option>
+    `;
+  }
+
   const q = document.getElementById("searchInput").value.trim().toLocaleLowerCase("tr-TR");
   const bolumVal = document.getElementById("bolumSelect").value;
-  
+  const fihristSec = filterEl.value;
+
   filtered = allFihrist.filter(item => {
+    if (fihristSec !== "all" && item.bolum !== fihristSec) return false;
     if (bolumVal !== "all" && bolumVal.length === 1 && item.harf !== bolumVal) return false;
     if (q && !item.konu.toLocaleLowerCase("tr-TR").includes(q)) return false;
     return true;
@@ -372,9 +441,10 @@ render = function() {
   const slice = filtered.slice(0, currentLimit);
   document.getElementById("stats").textContent = `${filtered.length} fihrist maddesi listeleniyor (Toplam ${allFihrist.length})`;
   list.innerHTML = slice.map(item => {
-    const badges = item.referanslar.map(r => 
-      `<span style="display:inline-block;background:rgba(16,185,129,0.15);color:var(--accent);border:1px solid var(--border);padding:2px 8px;border-radius:6px;font-size:0.78rem;margin:2px 4px 2px 0;font-weight:600;">Cilt ${r.cilt_romen} (${r.cilt}) • s. ${r.sayfalar.join(", ")}</span>`
-    ).join("");
+    const badges = item.referanslar.map(r => {
+      const ilkSayfa = r.sayfalar[0] || "1";
+      return `<button type="button" onclick="jumpFromFihrist(${item.id}, ${r.cilt}, '${ilkSayfa}')" title="İlgili hadise git" style="cursor:pointer;display:inline-block;background:rgba(16,185,129,0.16);color:var(--accent);border:1px solid var(--accent);padding:3px 9px;border-radius:6px;font-size:0.78rem;margin:2px 5px 2px 0;font-weight:600;">Cilt ${r.cilt_romen} (${r.cilt}) • s. ${r.sayfalar.join(", ")} ↗</button>`;
+    }).join("");
     const konuHtml = typeof highlightText === "function" ? highlightText(item.konu, q) : item.konu;
     return `
       <article class="card">
@@ -392,6 +462,6 @@ render = function() {
   document.getElementById("loadMoreBtn").style.display = filtered.length > currentLimit ? "block" : "none";
 };
 
-  </script>
+</script>
 </body>
 </html>
