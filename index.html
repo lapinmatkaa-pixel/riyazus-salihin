@@ -2522,5 +2522,115 @@ body{padding-bottom:74px!important;}
 })();
 </script>
 
+<style id="rsV3Stage2Style">
+.rs-sec-hdr{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px;}
+.rs-sec-hdr strong{font-size:0.86rem;font-weight:800;color:var(--rs-ink);}
+.rs-sec-hdr button{background:none!important;border:none!important;color:#10b981!important;font-size:0.75rem;font-weight:700;cursor:pointer;}
+.rs-topic-row{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;}
+.rs-topic-row::-webkit-scrollbar{display:none;}
+.rs-topic-card{min-width:136px;border-radius:14px;overflow:hidden;background:var(--rs-card);border:1px solid var(--rs-brd);scroll-snap-align:start;cursor:pointer;flex-shrink:0;transition:transform 0.14s ease;}
+.rs-topic-card:active{transform:scale(0.97);}
+.rs-topic-art{height:68px;display:flex;align-items:center;justify-content:center;font-size:1.75rem;position:relative;}
+.rs-topic-body{padding:8px 9px;}
+.rs-topic-body strong{display:block;font-size:0.8rem;font-weight:700;color:var(--rs-ink);}
+.rs-topic-body span{font-size:0.68rem;color:#10b981;font-weight:600;}
+.rs-shelf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;padding:8px 4px;}
+.rs-book-card{background:var(--rs-card);border:1px solid var(--rs-brd);border-radius:10px 10px 4px 4px;padding:12px 6px 10px;text-align:center;cursor:pointer;box-shadow:0 6px 0 rgba(15,118,110,0.28),0 9px 14px rgba(0,0,0,0.18);transition:transform 0.14s ease;}
+.rs-book-card:active{transform:translateY(2px);}
+.rs-book-emblem{width:42px;height:42px;margin:0 auto 6px;border-radius:50%;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);display:flex;align-items:center;justify-content:center;font-size:1.25rem;}
+.rs-book-card strong{display:block;font-size:0.75rem;color:var(--rs-ink);line-height:1.25;}
+.rs-book-card small{display:block;font-size:0.63rem;color:var(--rs-sub);margin-top:2px;}
+</style>
+
+<script id="rsV3Stage2Script">
+(function(){
+  const TOPICS=[
+    {t:"İman & İhlas",q:"niyet",sub:"Temel Esaslar",ico:"🕋",bg:"linear-gradient(135deg,#064e3b,#0f766e)"},
+    {t:"Ahlak & Edep",q:"ahlak",sub:"Güzel Davranış",ico:"🌿",bg:"linear-gradient(135deg,#115e59,#047857)"},
+    {t:"Dua & Zikir",q:"dua",sub:"Münacat & Vird",ico:"🤲",bg:"linear-gradient(135deg,#312e81,#1e3a8a)"},
+    {t:"Namaz & İbadet",q:"namaz",sub:"Kulluk Bilinci",ico:"🕌",bg:"linear-gradient(135deg,#0f766e,#0369a1)"},
+    {t:"Sabır & Şükür",q:"sabır",sub:"Kalp Huzuru",ico:"✨",bg:"linear-gradient(135deg,#78350f,#92400e)"},
+    {t:"Ahiret & Cennet",q:"cennet",sub:"Ebedî Hayat",ico:"🌙",bg:"linear-gradient(135deg,#1e1b4b,#311042)"}
+  ];
+  const SHELF_BOOKS=[
+    {t:"Kur'an-ı Kerim",s:"114 Sure & Meal",i:"📖",fn:()=>window._rsV3Quran&&window._rsV3Quran()},
+    {t:"Riyazü's-Salihin",s:"1.890 Hadis",i:"📗",fn:()=>location.reload()},
+    {t:"Kütüb-i Sitte",s:"5.000+ Hadis",i:"📜",fn:()=>window._rsV3Hadis5k&&window._rsV3Hadis5k()},
+    {t:"Dua & Zikirler",s:"Günlük Virdler",i:"🤲",fn:()=>window._rsV3Dua&&window._rsV3Dua()},
+    {t:"Vakit & Kıble",s:"Ezan & Pusula",i:"🕌",fn:()=>window._rsV3Vakit&&window._rsV3Vakit()},
+    {t:"Hicrî Takvim",s:"Mübarek Günler",i:"🌙",fn:()=>{const b=Array.from(document.querySelectorAll("button")).find(x=>(x.textContent||"").includes("Takvim"));if(b)b.click();}},
+    {t:"AI Danışman",s:"İslami Rehber",i:"🤖",fn:()=>window._rsV3Ai&&window._rsV3Ai()},
+    {t:"Tebrik Kartları",s:"Görsel Stüdyo",i:"🎨",fn:()=>{const s=document.querySelector("select");if(s){const o=Array.from(s.options).find(x=>x.text.includes("Multimedya"));if(o){s.value=o.value;s.dispatchEvent(new Event("change"));}}}},
+    {t:"10 Eserde Ara",s:"Külliyat Tarama",i:"🔍",fn:()=>{const b=Array.from(document.querySelectorAll("button")).find(x=>(x.textContent||"").includes("10 Eserde"));if(b)b.click();}}
+  ];
+  window.searchByTopicCard=function(kw){
+    const inp=document.querySelector("input[placeholder*='Hadis']");
+    if(!inp)return;
+    inp.value=kw;
+    inp.dispatchEvent(new Event("input",{bubbles:true}));
+    const hl=document.getElementById("hadisList");
+    if(hl)hl.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  window.openShelfLibrary=function(){
+    const el=document.getElementById("hadisList");
+    if(!el)return;
+    el.scrollIntoView({behavior:"smooth",block:"start"});
+    el.innerHTML=`
+      <div class="card" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.95rem;color:#10b981;">📚 İslami Külliyat Kütüphanesi</strong>
+          <button onclick="location.reload()" style="padding:4px 10px;border-radius:8px;font-size:0.75rem;cursor:pointer;">← Ana Liste</button>
+        </div>
+        <div style="font-size:0.74rem;color:var(--rs-sub);margin-top:3px;">Okumak veya incelemek istediğiniz eseri raftan seçin.</div>
+        <div class="rs-shelf-grid" style="margin-top:8px;">
+          ${SHELF_BOOKS.map((b,idx)=>`
+            <div class="rs-book-card" onclick="window._rsShelfOpen(${idx})">
+              <div class="rs-book-emblem">${b.i}</div>
+              <strong>${b.t}</strong>
+              <small>${b.s}</small>
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+  };
+  window._rsShelfOpen=(idx)=>{if(SHELF_BOOKS[idx])SHELF_BOOKS[idx].fn();};
+  function mountStage2(){
+    const bento=document.getElementById("rsBentoGrid");
+    if(!bento||document.getElementById("rsTopicSection"))return;
+    const sec=document.createElement("div");
+    sec.id="rsTopicSection";
+    sec.innerHTML=`
+      <div class="rs-sec-hdr">
+        <strong>🧭 Konulara Göre Keşfet</strong>
+        <button onclick="window.openShelfLibrary()">Tüm Kütüphane ›</button>
+      </div>
+      <div class="rs-topic-row">
+        ${TOPICS.map(tp=>`
+          <div class="rs-topic-card" onclick="window.searchByTopicCard('${tp.q}')">
+            <div class="rs-topic-art" style="background:${tp.bg};">${tp.ico}</div>
+            <div class="rs-topic-body">
+              <strong>${tp.t}</strong>
+              <span>${tp.sub}</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    bento.parentNode.insertBefore(sec,bento.nextSibling);
+    const prevNav=window._rsNavTab;
+    window._rsNavTab=function(btn,tab){
+      if(tab==="library"){
+        document.querySelectorAll("#rsBottomNav button").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        window.openShelfLibrary();
+        return;
+      }
+      if(typeof prevNav==="function")prevNav(btn,tab);
+    };
+  }
+  window.addEventListener("DOMContentLoaded",()=>setTimeout(mountStage2,160));
+})();
+</script>
+
 </body>
 </html>
