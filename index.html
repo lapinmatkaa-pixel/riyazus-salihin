@@ -2310,5 +2310,33 @@ window.addEventListener("DOMContentLoaded",()=>{
 })();
 </script>
 
+<script id="rsMicroUiScript">
+(function(){
+  const prevApply=window.applyAppCfg;
+  window.applyAppCfg=function(c){
+    if(typeof prevApply==="function")prevApply(c);
+    c=c||(typeof getAppCfg==="function"?getAppCfg():{theme:"dark"});
+    let st=document.getElementById("rsMicroStyle");
+    if(!st){st=document.createElement("style");st.id="rsMicroStyle";document.head.appendChild(st);}
+    const layout=`
+      #rsTopBar{margin-bottom:8px!important;}
+      #rsTopBar + hr, hr{border-color:rgba(148,163,184,0.28)!important;}
+      #rsInlineRandBtn{padding:0 14px!important;}
+    `;
+    let contrast="";
+    if(c.theme==="light"||c.theme==="sepia"){
+      const subCol=c.theme==="light"?"#475569":"#5c493e";
+      contrast=`
+        .card div, .card span, .card small{color:inherit;}
+        .card [style*="opacity:0.7"], .card [style*="opacity: 0.7"], .card [style*="opacity:0.6"], .card [style*="opacity: 0.6"]{opacity:0.88!important;color:${subCol}!important;}
+        hr{border:none!important;border-top:1px solid ${c.theme==="light"?"#cbd5e1":"#d6c7b2"}!important;}
+      `;
+    }
+    st.textContent=layout+"\n"+contrast;
+  };
+  window.addEventListener("DOMContentLoaded",()=>setTimeout(()=>window.applyAppCfg(),60));
+})();
+</script>
+
 </body>
 </html>
