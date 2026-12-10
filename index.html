@@ -67,6 +67,8 @@
       <button id="duaQuickBtn" onclick="openDuaTab()" style="background:rgba(16,185,129,0.16);color:var(--accent);border:1px solid var(--accent);padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤲 Dua</button>
       <button id="mediaQuickBtn" onclick="openMediaTab()" style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid #fbbf24;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🎨 Multimedya</button>
       <button id="booksQuickBtn" onclick="openRivayetBooks()" style="background:rgba(59,130,246,0.16);color:#60a5fa;border:1px solid #60a5fa;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📚 Kitaplar</button>
+      <button id="globalSearchBtn" onclick="openGlobalCrossSearch()" style="background:rgba(251,191,36,0.16);color:#fbbf24;border:1px solid #fbbf24;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🔍 10 Eserde Ara</button>
+      <button id="foldersQuickBtn" onclick="openStudyFoldersModal()" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid #34d399;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📁 Klasörler</button>
       </div>
     </div>
     <div class="progress-wrap" title="Okuma İlerlemesi"><div class="progress-bar" id="progressBar"></div></div>
@@ -1109,6 +1111,203 @@ window.addEventListener("DOMContentLoaded", () => {
   if (qEl) qEl.addEventListener("input", () => { if (document.getElementById("searchScope")?.value === "dua") renderDuaKardesligi(); });
   const lEl = document.getElementById("list");
   if (lEl) { new MutationObserver(() => injectHadisCardButtons()).observe(lEl, { childList: true }); injectHadisCardButtons(); }
+});
+</script>
+
+
+<script id="knowledgeHubScript">
+let CENTRAL_INDEX = null;
+let ACTIVE_SHELF = "Tümü";
+let ACTIVE_TAG = "";
+
+function getStudyFolders() {
+  try {
+    return JSON.parse(localStorage.getItem("rs_study_folders") || '{"Genel Çalışma Notlarım":[],"Sahife Kartı Yapılacaklar":[]}');
+  } catch (e) {
+    return {"Genel Çalışma Notlarım": []};
+  }
+}
+
+function saveStudyFolders(folders) {
+  localStorage.setItem("rs_study_folders", JSON.stringify(folders));
+}
+
+function createNewFolderPrompt() {
+  const name = prompt("Yeni çalışma klasörü adı (örn: Cuma Sohbeti Notlarım):");
+  if (!name || !name.trim()) return;
+  const folders = getStudyFolders();
+  if (!folders[name.trim()]) {
+    folders[name.trim()] = [];
+    saveStudyFolders(folders);
+  }
+  openStudyFoldersModal();
+}
+
+function addToStudyFolder(itemObj) {
+  const folders = getStudyFolders();
+  const names = Object.keys(folders);
+  const choice = prompt("Hangi klasöre eklensin? (Mevcut: " + names.join(", ") + ")\nYeni klasör adı da yazabilirsiniz:", names[0] || "Genel Çalışma Notlarım");
+  if (!choice || !choice.trim()) return;
+  const target = choice.trim();
+  if (!folders[target]) folders[target] = [];
+  if (!folders[target].some(x => x.id === itemObj.id)) {
+    folders[target].unshift({ ...itemObj, addedAt: new Date().toLocaleDateString("tr-TR") });
+    saveStudyFolders(folders);
+    alert("✅ '" + target + "' klasörüne eklendi.");
+  } else {
+    alert("ℹ️ Bu kayıt zaten '" + target + "' klasöründe bulunuyor.");
+  }
+}
+
+function removeFromStudyFolder(folderName, itemId) {
+  const folders = getStudyFolders();
+  if (folders[folderName]) {
+    folders[folderName] = folders[folderName].filter(x => x.id !== itemId);
+    saveStudyFolders(folders);
+    openStudyFoldersModal();
+  }
+}
+
+function openStudyFoldersModal() {
+  const listEl = document.getElementById("hadisList") || document.querySelector("main") || document.body;
+  const folders = getStudyFolders();
+  const fNames = Object.keys(folders);
+
+  let html = `
+    <div class="card" style="border:1px solid rgba(16,185,129,0.45);margin-bottom:14px;">
+      <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="color:#34d399;font-weight:700;font-size:1.05rem;">📁 Kişisel Çalışma Klasörlerim</span>
+        <div style="display:flex;gap:6px;">
+          <button onclick="createNewFolderPrompt()" style="background:#10b981;color:#052e16;border:none;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer;">+ Yeni Klasör</button>
+          <button onclick="location.reload()" style="background:rgba(255,255,255,0.1);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:6px 10px;border-radius:8px;cursor:pointer;">← Ana Liste</button>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;opacity:0.85;margin-top:6px;">Hadis kartlarından veya 10 Rivâyet Kitabının fasıllarından eklediğiniz tüm kayıtlar burada klasörlenir.</p>
+    </div>
+  `;
+
+  for (const fn of fNames) {
+    const items = folders[fn] || [];
+    html += `
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#fbbf24;">📂 ${fn} (${items.length} kayıt)</strong>
+        </div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+          ${items.length === 0 ? '<span style="font-size:0.8rem;opacity:0.65;">Bu klasör henüz boş.</span>' : items.map(it => `
+            <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <strong style="font-size:0.88rem;color:#60a5fa;">${it.title}</strong>
+                <button onclick="removeFromStudyFolder('${fn.replace(/'/g, "\'")}', '${it.id}')" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:0.8rem;">Sil</button>
+              </div>
+              <div style="font-size:0.8rem;opacity:0.85;margin-top:4px;">${(it.snippet || "").slice(0, 180)}...</div>
+              <div style="margin-top:6px;display:flex;gap:6px;align-items:center;">
+                <span style="font-size:0.72rem;opacity:0.65;">${it.source || ""} • ${it.addedAt || ""}</span>
+                ${it.bookId ? `<button onclick="openBookFasil('${it.bookId}', '${it.fasilId}')" style="margin-left:auto;background:rgba(96,165,250,0.2);color:#93c5fd;border:none;padding:3px 8px;border-radius:6px;font-size:0.75rem;cursor:pointer;">Faslı Aç →</button>` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+  listEl.innerHTML = html;
+}
+
+async function ensureCentralIndex() {
+  if (CENTRAL_INDEX) return CENTRAL_INDEX;
+  try {
+    const r = await fetch("data/search_index.json");
+    CENTRAL_INDEX = await r.json();
+  } catch (e) {
+    CENTRAL_INDEX = { tags: {}, items: [] };
+  }
+  return CENTRAL_INDEX;
+}
+
+async function openGlobalCrossSearch(initialQuery = "", initialTag = "") {
+  const listEl = document.getElementById("hadisList") || document.querySelector("main") || document.body;
+  const idx = await ensureCentralIndex();
+  const q = (initialQuery || document.getElementById("globalSearchInput")?.value || "").trim().toLowerCase();
+  const tag = initialTag !== undefined ? initialTag : ACTIVE_TAG;
+  ACTIVE_TAG = tag;
+
+  const tagNames = Object.keys(idx.tags || {});
+  let filtered = idx.items || [];
+  if (tag) {
+    filtered = filtered.filter(x => (x.g || []).includes(tag));
+  }
+  if (q) {
+    filtered = filtered.filter(x =>
+      (x.t || "").toLowerCase().includes(q) ||
+      (x.s || "").toLowerCase().includes(q) ||
+      (x.bt || "").toLowerCase().includes(q)
+    );
+  }
+
+  const shown = filtered.slice(0, 60);
+  listEl.innerHTML = `
+    <div class="card" style="border:1px solid rgba(96,165,250,0.45);margin-bottom:12px;">
+      <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="color:#60a5fa;font-weight:700;">🔍 10 Eserde Merkezi Arama & Konu Etiketleri</span>
+        <button onclick="location.reload()" style="background:rgba(255,255,255,0.1);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:5px 10px;border-radius:8px;cursor:pointer;">← Ana Liste</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;">
+        <input id="globalSearchInput" type="text" value="${q.replace(/"/g, '&quot;')}" oninput="openGlobalCrossSearch(this.value, ACTIVE_TAG)" placeholder="10 kitabın tüm fasıllarında ara (örn: sabır, bedir, hadis tarihi)..." style="flex:1;padding:9px 12px;border-radius:8px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.2);" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+        <button onclick="openGlobalCrossSearch(document.getElementById('globalSearchInput').value, '')" style="padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:${!tag ? '#60a5fa' : 'rgba(255,255,255,0.06)'};color:${!tag ? '#0f172a' : 'inherit'};font-size:0.75rem;font-weight:600;cursor:pointer;">Tümü (${idx.items.length})</button>
+        ${tagNames.map(tg => `
+          <button onclick="openGlobalCrossSearch(document.getElementById('globalSearchInput').value, '${tg}')" style="padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:${tag === tg ? '#fbbf24' : 'rgba(255,255,255,0.06)'};color:${tag === tg ? '#1c1917' : 'inherit'};font-size:0.75rem;font-weight:600;cursor:pointer;">#${tg} (${idx.tags[tg]})</button>
+        `).join("")}
+      </div>
+      <div style="font-size:0.78rem;opacity:0.75;margin-top:8px;">Toplam <strong>${filtered.length}</strong> eşleşen fasıl bulundu (ilk ${shown.length} gösteriliyor).</div>
+    </div>
+    ${shown.map(item => `
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:0.72rem;padding:2px 8px;border-radius:6px;background:rgba(96,165,250,0.16);color:#93c5fd;">📚 ${item.bt}</span>
+          <span style="font-size:0.7rem;opacity:0.7;">${item.sh}</span>
+        </div>
+        <div style="font-weight:700;margin-top:6px;font-size:0.95rem;">${item.t}</div>
+        <div style="font-size:0.82rem;opacity:0.85;margin-top:4px;">${item.s}...</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:6px;">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${(item.g || []).map(g => `<span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(251,191,36,0.15);color:#fcd34d;">#${g}</span>`).join("")}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button onclick='addToStudyFolder(${JSON.stringify({id: item.f, title: item.t, snippet: item.s, source: item.bt, bookId: item.b, fasilId: item.f}).replace(/'/g, "&#39;")})' style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.4);padding:4px 8px;border-radius:6px;font-size:0.75rem;cursor:pointer;">📁 Klasöre Ekle</button>
+            <button onclick="openBookFasil('${item.b}', '${item.f}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;">Oku →</button>
+          </div>
+        </div>
+      </div>
+    `).join("")}
+  `;
+}
+
+// Hadis kartlarına otomatik "📁 Klasör" butonu ve ana arama kutusuna "10 Eserde Ara" tetikleyicisi ekle
+const hubObserver = new MutationObserver(() => {
+  document.querySelectorAll(".card").forEach(card => {
+    if (card.dataset.folderHooked) return;
+    const head = card.querySelector(".card-head");
+    const bodyEl = card.querySelector(".hadis-metin, .card-body, p");
+    if (head && bodyEl && bodyEl.textContent.trim().length > 40) {
+      card.dataset.folderHooked = "1";
+      const btn = document.createElement("button");
+      btn.textContent = "📁 Klasör";
+      btn.style.cssText = "background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.4);padding:3px 8px;border-radius:6px;font-size:0.74rem;cursor:pointer;margin-left:4px;";
+      btn.onclick = () => {
+        const title = head.textContent.trim().slice(0, 70);
+        const snippet = bodyEl.textContent.trim().slice(0, 220);
+        addToStudyFolder({ id: "rs_" + btoa(unescape(encodeURIComponent(title))).slice(0, 16), title, snippet, source: "Riyazü's-Salihin" });
+      };
+      head.appendChild(btn);
+    }
+  });
+});
+window.addEventListener("DOMContentLoaded", () => {
+  const targetNode = document.getElementById("hadisList") || document.body;
+  hubObserver.observe(targetNode, { childList: true, subtree: true });
 });
 </script>
 
