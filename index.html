@@ -69,7 +69,7 @@
       <button id="booksQuickBtn" onclick="openRivayetBooks()" style="background:rgba(59,130,246,0.16);color:#60a5fa;border:1px solid #60a5fa;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📚 Kitaplar</button>
       <button id="globalSearchBtn" onclick="openGlobalCrossSearch()" style="background:rgba(251,191,36,0.16);color:#fbbf24;border:1px solid #fbbf24;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🔍 10 Eserde Ara</button>
       <button id="foldersQuickBtn" onclick="openStudyFoldersModal()" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid #34d399;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📁 Klasörler</button>
-      <button id="aiAdvisorQuickBtn" onclick="openIslamicAiAdvisor()" style="background:rgba(168,85,247,0.18);color:#d8b4fe;border:1px solid #a855f7;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤖 İslami AI Danışman</button><button id="hijriQuickBtn" onclick="openHijriCalendar()" style="background:rgba(251,191,36,0.18);color:#fcd34d;border:1px solid #f59e0b;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🌙 Hicrî Takvim</button><button id="prayerQuickBtn" onclick="openPrayerQiblaHub('today')" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid #10b981;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🕌 Vakitler & Kıble</button><button id="namazRehberiBtn" onclick="openNamazRehberi('vakit')" style="background:rgba(244,114,182,0.18);color:#f9a8d4;border:1px solid #ec4899;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📿 Namaz Hocası</button><button id="quranQuickBtn" onclick="openQuranHub('surahs')" style="background:rgba(52,211,153,0.2);color:#6ee7b7;border:1px solid #10b981;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📖 Kur'an-ı Kerim</button>
+      <button id="aiAdvisorQuickBtn" onclick="openIslamicAiAdvisor()" style="background:rgba(168,85,247,0.18);color:#d8b4fe;border:1px solid #a855f7;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤖 İslami AI Danışman</button><button id="hijriQuickBtn" onclick="openHijriCalendar()" style="background:rgba(251,191,36,0.18);color:#fcd34d;border:1px solid #f59e0b;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🌙 Hicrî Takvim</button><button id="prayerQuickBtn" onclick="openPrayerQiblaHub('today')" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid #10b981;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🕌 Vakitler & Kıble</button><button id="namazRehberiBtn" onclick="openNamazRehberi('vakit')" style="background:rgba(244,114,182,0.18);color:#f9a8d4;border:1px solid #ec4899;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📿 Namaz Hocası</button><button id="quranQuickBtn" onclick="openQuranHub('surahs')" style="background:rgba(52,211,153,0.2);color:#6ee7b7;border:1px solid #10b981;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📖 Kur'an-ı Kerim</button><button id="hadis5kBtn" onclick="openHadisLibrary5K('all')" style="background:rgba(251,191,36,0.2);color:#fde68a;border:1px solid #f59e0b;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📜 5.000+ Hadis</button>
       </div>
     </div>
     <div class="progress-wrap" title="Okuma İlerlemesi"><div class="progress-bar" id="progressBar"></div></div>
@@ -2010,6 +2010,96 @@ async function openQuranHub(tab,surahNo){
   }
 
   el.innerHTML=`<div class="card" style="border:1px solid #34d399;"><div class="card-head" style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#34d399;">📖 Kur'an-ı Kerim (114 Sure & Sesli Meal)</strong><button onclick="location.reload()">← Ana Liste</button></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;"><button onclick="openQuranHub('surahs')">📚 114 Sure</button><button onclick="openQuranHub('read',${Q_SURAH})">📖 Oku & Dinle</button><button onclick="openQuranHub('search')">🔍 Ayet Ara</button><button onclick="openQuranHub('favs')">★ Favoriler (${favs.length})</button><button onclick="openQuranHub('hifz')">🧠 Hafızlık</button><button onclick="openQuranHub('tecvid')">🎓 Tecvid</button></div></div>${body}`;
+}
+</script>
+<script id="hadis5kScript">
+let HADIS_5K=null,H5K_TAB="all",H5K_SRC="Tümü",H5K_CAT="Tümü";
+function getH5kFavs(){try{return JSON.parse(localStorage.getItem("rs_hadis5k_favs")||"[]");}catch(e){return[];}}
+function toggleH5kFav(id){const f=getH5kFavs(),i=f.indexOf(id);i>-1?f.splice(i,1):f.push(id);localStorage.setItem("rs_hadis5k_favs",JSON.stringify(f));openHadisLibrary5K(H5K_TAB);}
+function getDailyHadisPrefs(){try{return JSON.parse(localStorage.getItem("rs_daily_hadis_notif")||'{"enabled":true,"lastDay":""}');}catch(e){return{enabled:true,lastDay:""};}}
+async function toggleDailyHadisNotif(){const p=getDailyHadisPrefs();if(!p.enabled&&"Notification"in window&&Notification.permission==="default")try{await Notification.requestPermission();}catch(e){}p.enabled=!p.enabled;localStorage.setItem("rs_daily_hadis_notif",JSON.stringify(p));openHadisLibrary5K(H5K_TAB);}
+function getTodaysHadis(pool){const d=new Date(),seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();return pool[seed%pool.length];}
+function testDailyHadisNotif(){
+  if(!HADIS_5K||!HADIS_5K.length)return;
+  const h=getTodaysHadis(HADIS_5K);
+  const msg="📜 Günün Hadis-i Şerifi ("+h.s+" #"+h.n+"): "+h.t.slice(0,180)+"...";
+  if("Notification"in window&&Notification.permission==="granted")new Notification("Günün Hadis-i Şerifi",{body:msg});
+  alert("🔔 "+msg);
+}
+async function ensureHadis5k(){
+  if(HADIS_5K)return HADIS_5K;
+  const r=await fetch("data/hadis_5000.json");HADIS_5K=await r.json();return HADIS_5K;
+}
+async function openHadisLibrary5K(tab){
+  H5K_TAB=tab||"all";
+  const el=document.getElementById("hadisList")||document.body;
+  el.innerHTML='<div class="card" style="text-align:center;padding:18px;">⏳ 5.500+ Hadis-i Şerif Külliyatı yükleniyor...</div>';
+  const pool=await ensureHadis5k(),favs=getH5kFavs(),prefs=getDailyHadisPrefs(),daily=getTodaysHadis(pool);
+  const sources=["Tümü",...new Set(pool.map(x=>x.s))];
+  const cats=["Tümü",...new Set(pool.map(x=>x.c))];
+
+  let body="";
+  if(H5K_TAB==="cats"){
+    const catList=cats.filter(c=>c!=="Tümü");
+    body=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px;">
+      ${catList.map(cn=>{const cnt=pool.filter(x=>x.c===cn).length;return`<div onclick="H5K_CAT='${cn}';openHadisLibrary5K('all')" style="cursor:pointer;padding:11px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(251,191,36,0.25);">
+        <strong style="color:#fcd34d;font-size:0.86rem;">📂 ${cn}</strong>
+        <div style="font-size:0.74rem;opacity:0.78;margin-top:3px;">${cnt} Hadis-i Şerif →</div>
+      </div>`;}).join("")}
+    </div>`;
+  }else{
+    const q=(document.getElementById("h5kSearchInp")?.value||"").trim().toLowerCase();
+    let filtered=pool;
+    if(H5K_TAB==="favs")filtered=filtered.filter(x=>favs.includes(x.i));
+    if(H5K_SRC!=="Tümü")filtered=filtered.filter(x=>x.s===H5K_SRC);
+    if(H5K_CAT!=="Tümü")filtered=filtered.filter(x=>x.c===H5K_CAT);
+    if(q)filtered=filtered.filter(x=>x.t.toLowerCase().includes(q)||x.n.includes(q)||x.s.toLowerCase().includes(q));
+    const shown=filtered.slice(0,50);
+
+    body=`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
+      <input id="h5kSearchInp" value="${q.replace(/"/g,'&quot;')}" oninput="openHadisLibrary5K('${H5K_TAB}')" placeholder="5.500+ hadis içinde kelime veya numara ara..." style="flex:1;min-width:170px;padding:7px 10px;border-radius:7px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(255,255,255,0.2);"/>
+      <select onchange="H5K_SRC=this.value;openHadisLibrary5K('${H5K_TAB}')" style="padding:6px;border-radius:7px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(255,255,255,0.2);font-size:0.76rem;">
+        ${sources.map(s=>`<option value="${s}" ${s===H5K_SRC?"selected":""}>📚 ${s}</option>`).join("")}
+      </select>
+      <select onchange="H5K_CAT=this.value;openHadisLibrary5K('${H5K_TAB}')" style="padding:6px;border-radius:7px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(255,255,255,0.2);font-size:0.76rem;">
+        ${cats.map(c=>`<option value="${c}" ${c===H5K_CAT?"selected":""}>🏷️ ${c}</option>`).join("")}
+      </select>
+    </div>
+    <div style="font-size:0.75rem;opacity:0.78;margin:6px 0;">Toplam <strong>${filtered.length}</strong> hadis eşleşti (ilk ${shown.length} gösteriliyor).</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${shown.length===0?'<div class="card" style="opacity:0.75;">Eşleşen hadis bulunamadı.</div>':shown.map(h=>{const isF=favs.includes(h.i);return`<div class="card" style="padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+          <div><span style="font-size:0.72rem;padding:2px 7px;border-radius:5px;background:rgba(96,165,250,0.18);color:#93c5fd;font-weight:700;">${h.s} • #${h.n}</span> <span style="font-size:0.7rem;padding:2px 6px;border-radius:5px;background:rgba(251,191,36,0.15);color:#fcd34d;">${h.c}</span></div>
+          <button onclick="toggleH5kFav('${h.i}')" style="padding:3px 8px;border-radius:6px;font-size:0.74rem;cursor:pointer;color:${isF?"#fbbf24":"inherit"};">${isF?"★ Kayıtlı":"☆ Favori"}</button>
+        </div>
+        ${h.a?`<div dir="rtl" style="font-size:1.1rem;line-height:1.8;margin:7px 0;text-align:right;color:#f8fafc;">${h.a}</div>`:""}
+        <div style="font-size:0.83rem;line-height:1.55;margin-top:6px;">${h.t}</div>
+      </div>`;}).join("")}
+    </div>`;
+  }
+
+  el.innerHTML=`
+    <div class="card" style="border:1px solid #f59e0b;margin-bottom:10px;">
+      <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong style="color:#fbbf24;font-size:1.02rem;">📜 Hadis Kütüphanesi (${pool.length.toLocaleString("tr-TR")}+ Hadis-i Şerif)</strong>
+        <button onclick="location.reload()">← Ana Liste</button>
+      </div>
+      <div style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span style="font-size:0.72rem;font-weight:800;color:#fcd34d;">🌟 GÜNÜN HADİS-İ ŞERİFİ (${daily.s} #${daily.n})</span>
+          <div style="display:flex;gap:5px;">
+            <button onclick="toggleDailyHadisNotif()" style="font-size:0.72rem;padding:3px 8px;border-radius:6px;border:none;font-weight:700;cursor:pointer;background:${prefs.enabled?"#10b981":"rgba(255,255,255,0.15)"};color:${prefs.enabled?"#052e16":"inherit"};">${prefs.enabled?"🔔 Günlük Bildirim Açık":"🔕 Kapalı"}</button>
+            <button onclick="testDailyHadisNotif()" style="font-size:0.72rem;padding:3px 8px;border-radius:6px;cursor:pointer;">Test</button>
+          </div>
+        </div>
+        <div style="font-size:0.8rem;margin-top:5px;line-height:1.45;">"${daily.t.slice(0,240)}${daily.t.length>240?"...":""}"</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
+        <button onclick="H5K_CAT='Tümü';openHadisLibrary5K('all')">📜 Tüm Hadisler (${pool.length})</button>
+        <button onclick="openHadisLibrary5K('cats')">📂 Konu Koleksiyonları (12)</button>
+        <button onclick="openHadisLibrary5K('favs')">★ Favorilerim (${favs.length})</button>
+      </div>
+    </div>${body}`;
 }
 </script>
 </body>
