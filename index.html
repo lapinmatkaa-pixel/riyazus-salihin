@@ -2387,5 +2387,140 @@ hr{border:none!important;border-top:1px solid var(--rs-brd)!important;margin:8px
 })();
 </script>
 
+<style id="rsV3Style">
+body{padding-bottom:74px!important;}
+#rsTopBar{display:none!important;}
+#rsHeroCard{border-radius:18px;padding:14px 14px 18px;margin-bottom:10px;background:linear-gradient(155deg,#0f766e 0%,#115e59 55%,#134e4a 100%);color:#f8fafc;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(15,118,110,0.28);border:1px solid rgba(255,255,255,0.16);}
+#rsHeroCard::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'><path d='M0 60 L0 32 Q30 4 60 32 Q90 4 120 32 L120 60' fill='none' stroke='%23fcd34d' stroke-opacity='0.18' stroke-width='1.5'/></svg>");background-position:bottom center;background-repeat:repeat-x;pointer-events:none;}
+.rs-hero-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
+.rs-hero-icon{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.24);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;}
+.rs-ai-pill{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:10px;border-radius:99px;background:var(--rs-card);border:1px solid #0d9488;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.08);}
+.rs-bento{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+.rs-bento-item{padding:12px;border-radius:14px;background:var(--rs-card);border:1px solid var(--rs-brd);display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:62px;position:relative;overflow:hidden;transition:transform 0.14s ease;}
+.rs-bento-item:active{transform:scale(0.98);}
+.rs-bento-item strong{font-size:0.86rem;font-weight:700;color:var(--rs-ink);z-index:2;}
+.rs-bento-item small{display:block;font-size:0.68rem;color:var(--rs-sub);margin-top:2px;}
+.rs-bento-ico{font-size:1.55rem;opacity:0.9;z-index:2;}
+.rs-bento-add{border:1.5px dashed #0d9488!important;justify-content:center!important;background:transparent!important;}
+#rsBottomNav{position:fixed;bottom:0;left:0;right:0;height:62px;background:var(--rs-surface);border-top:1px solid var(--rs-brd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;grid-template-columns:repeat(4,1fr);z-index:920;padding-bottom:env(safe-area-inset-bottom);}
+#rsBottomNav button{background:none!important;border:none!important;color:var(--rs-sub)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:0.68rem;font-weight:600;cursor:pointer;}
+#rsBottomNav button.active{color:#10b981!important;font-weight:800;}
+#rsBottomNav button span:first-child{font-size:1.15rem;}
+</style>
+
+<script id="rsV3Script">
+(function(){
+  function triggerOrigBtn(keywords){
+    const btns=Array.from(document.querySelectorAll("button"));
+    const found=btns.find(b=>!b.closest("#rsV3Shell")&&!b.closest("#rsBottomNav")&&keywords.some(k=>(b.textContent||"").includes(k)));
+    if(found){found.click();return true;}
+    return false;
+  }
+  function updateHeroClock(){
+    const el=document.getElementById("rsHeroSubClock");
+    if(!el)return;
+    const now=new Date();
+    const trDate=now.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+    let hijri="";
+    try{hijri=" • "+new Intl.DateTimeFormat("tr-TR-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){}
+    el.textContent=trDate+hijri;
+  }
+  function mountV3Shell(){
+    if(document.getElementById("rsV3Shell"))return;
+    const host=document.getElementById("rsTopBar")||document.querySelector("h1")||document.body.firstElementChild;
+    if(!host)return;
+    const customSlot=localStorage.getItem("rs_v3_custom_slot")||"takvim";
+    const slotMeta=customSlot==="ai"?{t:"AI Danışman",s:"Sor & Öğren",i:"🤖",fn:()=>triggerOrigBtn(["Danışman"])}:
+                     customSlot==="kitap"?{t:"Kitaplık",s:"Tüm Eserler",i:"📚",fn:()=>triggerOrigBtn(["Kitap"])}:
+                     {t:"Hicrî Takvim",s:"Özel Günler",i:"🌙",fn:()=>triggerOrigBtn(["Takvim"])};
+    const shell=document.createElement("section");
+    shell.id="rsV3Shell";
+    shell.innerHTML=`
+      <div id="rsHeroCard">
+        <div class="rs-hero-top">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="rs-hero-icon" onclick="if(typeof toggleRsDrawer==='function')toggleRsDrawer(true)" aria-label="Menü">☰</button>
+            <div>
+              <div style="font-size:1.05rem;font-weight:800;letter-spacing:0.01em;">Riyazü's-Salihin</div>
+              <div id="rsHeroSubClock" style="font-size:0.72rem;opacity:0.9;margin-top:2px;">Günlük İlim & İbadet Rehberi</div>
+            </div>
+          </div>
+          <button class="rs-hero-icon" onclick="if(typeof openAppSettings==='function')openAppSettings()" aria-label="Ayarlar">⚙️</button>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;font-size:0.76rem;background:rgba(0,0,0,0.18);padding:7px 11px;border-radius:10px;">
+          <span>🕌 Vakitler & Kıble Rehberi</span>
+          <button onclick="window._rsV3Vakit()" style="background:rgba(255,255,255,0.18);color:#fff;border:none;padding:3px 9px;border-radius:7px;font-size:0.72rem;font-weight:700;cursor:pointer;">Vakitleri Aç →</button>
+        </div>
+      </div>
+
+      <div id="rsAiBanner" class="rs-ai-pill" onclick="window._rsV3Ai()">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:1.1rem;">✨</span>
+          <div><strong style="font-size:0.82rem;color:#10b981;">İslami AI Danışman</strong> <span style="font-size:0.73rem;color:var(--rs-sub);">Hadis & Fıkıh Soruları</span></div>
+        </div>
+        <span style="font-size:0.72rem;padding:3px 9px;border-radius:99px;background:rgba(16,185,129,0.16);color:#10b981;font-weight:700;">Sor →</span>
+      </div>
+
+      <div id="rsBentoGrid" class="rs-bento">
+        <div class="rs-bento-item" onclick="window._rsV3Quran()">
+          <div><strong>Kur'an-ı Kerim</strong><small>114 Sure & Sesli Meal</small></div>
+          <span class="rs-bento-ico">📖</span>
+        </div>
+        <div class="rs-bento-item" onclick="window._rsV3Hadis5k()">
+          <div><strong>5.000+ Hadis</strong><small>Kütüb-i Sitte Külliyatı</small></div>
+          <span class="rs-bento-ico">📜</span>
+        </div>
+        <div class="rs-bento-item" onclick="window._rsV3Favs()">
+          <div><strong>Favorilerim</strong><small>Kaydedilen Hadisler</small></div>
+          <span class="rs-bento-ico">⭐</span>
+        </div>
+        <div class="rs-bento-item" onclick="window._rsV3Dua()">
+          <div><strong>Günlük Amel & Dua</strong><small>Zikir & İbadet Rehberi</small></div>
+          <span class="rs-bento-ico">🤲</span>
+        </div>
+        <div class="rs-bento-item" onclick="window._rsV3Vakit()">
+          <div><strong>Ezan & Vakitler</strong><small>Namaz & Kıble Pusulası</small></div>
+          <span class="rs-bento-ico">🕌</span>
+        </div>
+        <div class="rs-bento-item rs-bento-add" onclick="window._rsV3CycleSlot()">
+          <div style="text-align:center;"><strong>${slotMeta.i} ${slotMeta.t}</strong><small>${slotMeta.s} (Değiştir ↻)</small></div>
+        </div>
+      </div>
+    `;
+    host.parentNode.insertBefore(shell,host);
+    updateHeroClock();
+    setInterval(updateHeroClock,60000);
+
+    if(!document.getElementById("rsBottomNav")){
+      const nav=document.createElement("nav");
+      nav.id="rsBottomNav";
+      nav.innerHTML=`
+        <button class="active" onclick="window._rsNavTab(this,'home')"><span>🏠</span><span>Ana Sayfa</span></button>
+        <button onclick="window._rsNavTab(this,'explore')"><span>📖</span><span>Keşfet</span></button>
+        <button onclick="window._rsNavTab(this,'library')"><span>📚</span><span>Kütüphane</span></button>
+        <button onclick="window._rsNavTab(this,'saved')"><span>🔖</span><span>Kaydedilenler</span></button>
+      `;
+      document.body.appendChild(nav);
+    }
+  }
+  window._rsV3Quran=()=>{if(typeof openQuranHub==="function")openQuranHub("surahs");else triggerOrigBtn(["Kur'an"]);};
+  window._rsV3Hadis5k=()=>{if(typeof openHadisLibrary5K==="function")openHadisLibrary5K("all");else triggerOrigBtn(["5.000+ Hadis"]);};
+  window._rsV3Dua=()=>triggerOrigBtn(["Dua","Namaz Hocası"]);
+  window._rsV3Vakit=()=>triggerOrigBtn(["Vakitler","Kıble"]);
+  window._rsV3Ai=()=>triggerOrigBtn(["Danışman"]);
+  window._rsV3Favs=()=>{const s=document.querySelector("select");if(s){const opt=Array.from(s.options).find(o=>o.text.includes("Favori"));if(opt){s.value=opt.value;s.dispatchEvent(new Event("change"));}}};
+  window._rsV3CycleSlot=()=>{const cur=localStorage.getItem("rs_v3_custom_slot")||"takvim";const nxt=cur==="takvim"?"kitap":(cur==="kitap"?"ai":"takvim");localStorage.setItem("rs_v3_custom_slot",nxt);const sh=document.getElementById("rsV3Shell");if(sh)sh.remove();mountV3Shell();};
+  window._rsNavTab=(btn,tab)=>{
+    document.querySelectorAll("#rsBottomNav button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    if(tab==="home"){window.scrollTo({top:0,behavior:"smooth"});}
+    else if(tab==="explore"){const inp=document.querySelector("input[placeholder*='Hadis']");if(inp){inp.scrollIntoView({behavior:"smooth"});inp.focus();}}
+    else if(tab==="library"){triggerOrigBtn(["Kitap","Klasör"]);}
+    else if(tab==="saved"){window._rsV3Favs();const hl=document.getElementById("hadisList");if(hl)hl.scrollIntoView({behavior:"smooth"});}
+  };
+  window.addEventListener("DOMContentLoaded",()=>setTimeout(mountV3Shell,90));
+})();
+</script>
+
 </body>
 </html>
