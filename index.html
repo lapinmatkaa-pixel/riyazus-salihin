@@ -2282,130 +2282,108 @@ window.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 
-<script id="rsUiHarmonyScript">
-(function(){
-  const oldApply=window.applyAppCfg;
-  window.applyAppCfg=function(c){
-    if(typeof oldApply==="function")oldApply(c);
-    c=c||(typeof getAppCfg==="function"?getAppCfg():{theme:"dark"});
-    let st=document.getElementById("rsHarmonyStyle");
-    if(!st){st=document.createElement("style");st.id="rsHarmonyStyle";document.head.appendChild(st);}
-    const base=`
-      #rsTopBar{width:100%!important;box-sizing:border-box!important;display:flex!important;justify-content:space-between!important;align-items:center!important;}
-      #rsTopBar button:last-child{background:rgba(16,185,129,0.16)!important;color:#10b981!important;border:1px solid #10b981!important;}
-    `;
-    let th="";
-    if(c.theme==="light"){
-      th=`header,.header,.topbar,.controls,.filter-wrap,.search-box,#rsTopBar{background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;}
-      body > div:first-of-type, main > div:first-of-type{background:transparent!important;color:#0f172a!important;}
-      .card button{background:#f1f5f9!important;color:#1e293b!important;border-color:#cbd5e1!important;}`;
-    }else if(c.theme==="sepia"){
-      th=`header,.header,.topbar,.controls,.filter-wrap,.search-box,#rsTopBar{background:#f8f1e3!important;color:#2c221e!important;border-color:#d6c7b2!important;}
-      body > div:first-of-type, main > div:first-of-type{background:transparent!important;color:#2c221e!important;}
-      .card button{background:#efe6d5!important;color:#3b2f2f!important;border-color:#cbb89d!important;}`;
-    }
-    st.textContent=base+"\n"+th;
-  };
-  window.addEventListener("DOMContentLoaded",()=>setTimeout(()=>window.applyAppCfg(),50));
-})();
-</script>
+<style id="rsUnifiedCss">
+:root{--rs-bg:#0b1120;--rs-surface:rgba(15,23,42,0.88);--rs-card:rgba(30,41,59,0.86);--rs-ink:#f8fafc;--rs-sub:#cbd5e1;--rs-brd:rgba(148,163,184,0.22);--rs-accent:#10b981;}
+html,body{background:var(--rs-bg)!important;color:var(--rs-ink)!important;transition:background 0.25s ease,color 0.25s ease;}
+body.has-islamic-wp,html.has-islamic-wp{background:transparent!important;}
+#rsTopBar,.card,[style*="background:#1e293b"],[style*="background: #1e293b"],[style*="background:#0f172a"],[style*="background: #0f172a"]{background:var(--rs-card)!important;color:var(--rs-ink)!important;border:1px solid var(--rs-brd)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.card *,.card div,.card span,.card p,.card label{color:var(--rs-ink)!important;}
+.card small,[style*="opacity:0.7"],[style*="opacity: 0.7"]{color:var(--rs-sub)!important;opacity:0.9!important;}
+.card button{background:var(--rs-surface)!important;color:var(--rs-ink)!important;border:1px solid var(--rs-brd)!important;}
+input,select,textarea{background:var(--rs-surface)!important;color:var(--rs-ink)!important;border:1px solid var(--rs-brd)!important;}
+hr{border:none!important;border-top:1px solid var(--rs-brd)!important;margin:8px 0!important;}
+#rsTopBar{width:100%!important;box-sizing:border-box!important;display:flex!important;justify-content:space-between!important;align-items:center!important;margin-bottom:8px!important;}
+#rsTopBar button:last-child{background:rgba(16,185,129,0.16)!important;color:#10b981!important;border:1px solid #10b981!important;}
+#rsFilterDrawerBox{display:none;flex-direction:column;gap:6px;margin-bottom:8px;}
+#rsFilterDrawerBox.open{display:flex;}
+</style>
 
-<script id="rsMicroUiScript">
+<script id="rsUnifiedScript">
 (function(){
-  const prevApply=window.applyAppCfg;
-  window.applyAppCfg=function(c){
-    if(typeof prevApply==="function")prevApply(c);
-    c=c||(typeof getAppCfg==="function"?getAppCfg():{theme:"dark"});
-    let st=document.getElementById("rsMicroStyle");
-    if(!st){st=document.createElement("style");st.id="rsMicroStyle";document.head.appendChild(st);}
-    const layout=`
-      #rsTopBar{margin-bottom:8px!important;}
-      #rsTopBar + hr, hr{border-color:rgba(148,163,184,0.28)!important;}
-      #rsInlineRandBtn{padding:0 14px!important;}
-    `;
-    let contrast="";
-    if(c.theme==="light"||c.theme==="sepia"){
-      const subCol=c.theme==="light"?"#475569":"#5c493e";
-      contrast=`
-        .card div, .card span, .card small{color:inherit;}
-        .card [style*="opacity:0.7"], .card [style*="opacity: 0.7"], .card [style*="opacity:0.6"], .card [style*="opacity: 0.6"]{opacity:0.88!important;color:${subCol}!important;}
-        hr{border:none!important;border-top:1px solid ${c.theme==="light"?"#cbd5e1":"#d6c7b2"}!important;}
-      `;
-    }
-    st.textContent=layout+"\n"+contrast;
+  const THEMES={
+    dark:{bg:"#0b1120",surface:"rgba(15,23,42,0.88)",card:"rgba(30,41,59,0.84)",ink:"#f8fafc",sub:"#cbd5e1",brd:"rgba(148,163,184,0.22)"},
+    sepia:{bg:"#efe6d5",surface:"rgba(253,248,239,0.92)",card:"rgba(248,241,227,0.88)",ink:"#2c221e",sub:"#5c493e",brd:"#cbb89d"},
+    light:{bg:"#f1f5f9",surface:"rgba(255,255,255,0.94)",card:"rgba(255,255,255,0.88)",ink:"#0f172a",sub:"#475569",brd:"#cbd5e1"}
   };
-  window.addEventListener("DOMContentLoaded",()=>setTimeout(()=>window.applyAppCfg(),60));
-})();
-</script>
-
-<script id="rsIslamicWallpaperScript">
-const RS_ISLAMIC_PATTERNS={
-  selcuklu:{name:"Selçuklu Yıldızı (Zümrüt)",bg:"#062c22",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='%2310b981' stroke-opacity='0.24' stroke-width='1.3'><polygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/><rect x='22' y='22' width='52' height='52' transform='rotate(45 48 48)'/><circle cx='48' cy='48' r='10'/></g></svg>`},
-  cini:{name:"Osmanlı Çini Turkuaz",bg:"#082f49",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='%2338bdf8' stroke-opacity='0.25' stroke-width='1.3'><path d='M44 4 C56 22,66 32,84 44 C66 56,56 66,44 84 C32 66,22 56,4 44 C22 32,32 22,44 4 Z'/><circle cx='44' cy='44' r='14'/><circle cx='44' cy='44' r='4' fill='%2338bdf8' fill-opacity='0.2'/></g></svg>`},
-  kandil:{name:"Gece Kandili & Altın",bg:"#171321",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><g fill='none' stroke='%23fbbf24' stroke-opacity='0.24' stroke-width='1.3'><path d='M50 8 L50 22 M38 28 Q50 18 62 28 L58 58 Q50 68 42 58 Z'/><path d='M20 75 Q50 52 80 75'/><circle cx='50' cy='42' r='4' fill='%23fbbf24' fill-opacity='0.28'/></g></svg>`},
-  mescid:{name:"Mescid-i Nebevî Yeşili",bg:"#0a291e",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><g fill='none' stroke='%2334d399' stroke-opacity='0.24' stroke-width='1.3'><path d='M16 84 L16 44 Q46 10 76 44 L76 84'/><path d='M28 84 L28 48 Q46 24 64 48 L64 84'/><polygon points='46,12 49,19 56,19 50,23 52,30 46,26 40,30 42,23 36,19 43,19'/></g></svg>`},
-  kabe:{name:"Kâbe Siyah & Altın Sırma",bg:"#0b0b0d",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='%23eab308' stroke-opacity='0.28' stroke-width='1.4'><rect x='8' y='8' width='80' height='80'/><path d='M8 32 L88 32 M8 64 L88 64'/><polygon points='48,36 60,48 48,60 36,48'/><circle cx='48' cy='48' r='4' fill='%23eab308' fill-opacity='0.35'/></g></svg>`}
-};
-function applyIslamicWallpaperByKey(key){
-  let wp=document.getElementById("rsActiveWallpaperLayer");
-  if(!wp){wp=document.createElement("div");wp.id="rsActiveWallpaperLayer";wp.style.cssText="position:fixed;inset:0;z-index:-1;pointer-events:none;transition:all 0.3s ease;";document.body.prepend(wp);}
-  const item=RS_ISLAMIC_PATTERNS[key];
-  if(!item){wp.style.background="none";localStorage.removeItem("rs_islamic_wp");return;}
-  localStorage.setItem("rs_islamic_wp",key);
-  wp.style.backgroundColor=item.bg;
-  wp.style.backgroundImage=`url("data:image/svg+xml,${item.svg}")`;
-  wp.style.backgroundRepeat="repeat";
-}
-function bindIslamicWallpaperCards(){
-  document.querySelectorAll(".card button, button").forEach(b=>{
-    const t=(b.textContent||"").trim();
-    if(t.includes("Varsayılan Sade"))b.addEventListener("click",()=>applyIslamicWallpaperByKey("none"));
-    else if(t.includes("Selçuklu"))b.addEventListener("click",()=>applyIslamicWallpaperByKey("selcuklu"));
-    else if(t.includes("Osmanlı Çini"))b.addEventListener("click",()=>applyIslamicWallpaperByKey("cini"));
-    else if(t.includes("Gece Kandili"))b.addEventListener("click",()=>applyIslamicWallpaperByKey("kandil"));
-    else if(t.includes("Mescid-i Nebevî"))b.addEventListener("click",()=>applyIslamicWallpaperByKey("mescid"));
-    else if(t.includes("Kâbe Siyah"))b.addEventListener("click",()=>applyIslamicWallpaperByKey("kabe"));
+  const WPS={
+    selcuklu:{keys:["Selçuklu"],bg:"#062c22",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='%2310b981' stroke-opacity='0.34' stroke-width='1.4'><polygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/><rect x='22' y='22' width='52' height='52' transform='rotate(45 48 48)'/><circle cx='48' cy='48' r='10'/></g></svg>`},
+    cini:{keys:["Osmanlı Çini"],bg:"#082f49",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='%2338bdf8' stroke-opacity='0.34' stroke-width='1.4'><path d='M44 4 C56 22,66 32,84 44 C66 56,56 66,44 84 C32 66,22 56,4 44 C22 32,32 22,44 4 Z'/><circle cx='44' cy='44' r='14'/></g></svg>`},
+    kandil:{keys:["Gece Kandili"],bg:"#171321",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><g fill='none' stroke='%23fbbf24' stroke-opacity='0.34' stroke-width='1.4'><path d='M50 8 L50 22 M38 28 Q50 18 62 28 L58 58 Q50 68 42 58 Z'/><path d='M20 75 Q50 52 80 75'/></g></svg>`},
+    mescid:{keys:["Mescid-i Nebevî"],bg:"#0a291e",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><g fill='none' stroke='%2334d399' stroke-opacity='0.34' stroke-width='1.4'><path d='M16 84 L16 44 Q46 10 76 44 L76 84'/><path d='M28 84 L28 48 Q46 24 64 48 L64 84'/></g></svg>`},
+    kabe:{keys:["Kâbe Siyah"],bg:"#0b0b0d",svg:`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='%23eab308' stroke-opacity='0.38' stroke-width='1.5'><rect x='8' y='8' width='80' height='80'/><path d='M8 32 L88 32 M8 64 L88 64'/><polygon points='48,36 60,48 48,60 36,48'/></g></svg>`}
+  };
+  window.applyIslamicWallpaperByKey=function(key){
+    let wp=document.getElementById("rsActiveWallpaperLayer");
+    if(!wp){wp=document.createElement("div");wp.id="rsActiveWallpaperLayer";wp.style.cssText="position:fixed;inset:0;z-index:-1;pointer-events:none;";document.documentElement.appendChild(wp);}
+    const item=WPS[key];
+    if(!item){
+      wp.style.background="none";
+      document.body.classList.remove("has-islamic-wp");
+      document.documentElement.classList.remove("has-islamic-wp");
+      localStorage.removeItem("rs_islamic_wp");
+      return;
+    }
+    localStorage.setItem("rs_islamic_wp",key);
+    document.body.classList.add("has-islamic-wp");
+    document.documentElement.classList.add("has-islamic-wp");
+    wp.style.backgroundColor=item.bg;
+    wp.style.backgroundImage=`url("data:image/svg+xml,${item.svg}")`;
+    wp.style.backgroundRepeat="repeat";
+  };
+  window.applyAppCfg=function(c){
+    c=c||(typeof getAppCfg==="function"?getAppCfg():{theme:"dark",font:16,arabic:true});
+    document.documentElement.style.fontSize=(c.font||16)+"px";
+    const t=THEMES[c.theme]||THEMES.dark,r=document.documentElement.style;
+    r.setProperty("--rs-bg",t.bg);r.setProperty("--rs-surface",t.surface);
+    r.setProperty("--rs-card",t.card);r.setProperty("--rs-ink",t.ink);
+    r.setProperty("--rs-sub",t.sub);r.setProperty("--rs-brd",t.brd);
+    let arSt=document.getElementById("rsArabicToggleStyle");
+    if(!arSt){arSt=document.createElement("style");arSt.id="rsArabicToggleStyle";document.head.appendChild(arSt);}
+    arSt.textContent=c.arabic?"":"[dir='rtl']{display:none!important;}";
+    const savedWp=localStorage.getItem("rs_islamic_wp");
+    if(savedWp&&WPS[savedWp])window.applyIslamicWallpaperByKey(savedWp);
+  };
+  function enhanceCompactControls(){
+    const searchInp=document.querySelector("input[placeholder*='Hadis']");
+    const randBtn=document.getElementById("rsInlineRandBtn");
+    if(searchInp&&randBtn&&!document.getElementById("rsFilterToggleBtn")){
+      const fb=document.createElement("button");
+      fb.id="rsFilterToggleBtn";
+      fb.innerHTML="🎛️";
+      fb.title="Bölüm & Külliyat Filtreleri";
+      fb.style.cssText="width:40px;border-radius:9px;background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-size:1rem;cursor:pointer;flex-shrink:0;";
+      randBtn.parentNode.insertBefore(fb,randBtn);
+      const sels=Array.from(document.querySelectorAll("select")).filter(s=>!s.closest("#rsSettingsSheet")&&!s.closest(".card"));
+      if(sels.length){
+        const box=document.createElement("div");
+        box.id="rsFilterDrawerBox";
+        const anchor=sels[0].parentNode;
+        anchor.parentNode.insertBefore(box,anchor);
+        sels.forEach(s=>{if(s.parentNode!==box)box.appendChild(s);});
+        if(anchor.children.length===0)anchor.remove();
+        fb.onclick=()=>box.classList.toggle("open");
+      }
+    }
+    document.querySelectorAll(".card button").forEach(b=>{
+      if(b.dataset.wpBound)return;
+      const txt=(b.textContent||"").trim();
+      if(txt.includes("Varsayılan Sade")){b.dataset.wpBound="1";b.addEventListener("click",()=>window.applyIslamicWallpaperByKey("none"));}
+      Object.entries(WPS).forEach(([k,v])=>{
+        if(v.keys.some(kw=>txt.includes(kw))){
+          b.dataset.wpBound="1";
+          b.style.backgroundImage=`linear-gradient(135deg,rgba(15,23,42,0.72),rgba(15,23,42,0.55)),url("data:image/svg+xml,${v.svg}")`;
+          b.style.color="#f8fafc";
+          b.querySelectorAll("*").forEach(ch=>ch.style.color="#e2e8f0");
+          b.addEventListener("click",()=>window.applyIslamicWallpaperByKey(k));
+        }
+      });
+    });
+  }
+  window.addEventListener("DOMContentLoaded",()=>{
+    window.applyAppCfg();
+    setTimeout(enhanceCompactControls,150);
+    new MutationObserver(enhanceCompactControls).observe(document.body,{childList:true,subtree:true});
   });
-}
-window.addEventListener("DOMContentLoaded",()=>{
-  const saved=localStorage.getItem("rs_islamic_wp");
-  if(saved&&saved!=="none")applyIslamicWallpaperByKey(saved);
-  setTimeout(bindIslamicWallpaperCards,400);
-  const obs=new MutationObserver(()=>bindIslamicWallpaperCards());
-  obs.observe(document.body,{childList:true,subtree:true});
-});
-</script>
-
-<script id="rsContrastWpScript">
-(function(){
-  const prevFn=window.applyAppCfg;
-  window.applyAppCfg=function(c){
-    if(typeof prevFn==="function")prevFn(c);
-    c=c||(typeof getAppCfg==="function"?getAppCfg():{theme:"dark"});
-    const hasWp=localStorage.getItem("rs_islamic_wp")&&localStorage.getItem("rs_islamic_wp")!=="none";
-    let st=document.getElementById("rsFinalContrastStyle");
-    if(!st){st=document.createElement("style");st.id="rsFinalContrastStyle";document.head.appendChild(st);}
-    let css="";
-    if(hasWp){
-      css+="body{background:transparent!important;}\n";
-    }
-    if(c.theme==="light"||c.theme==="sepia"){
-      const bgCard=c.theme==="light"?"rgba(255,255,255,0.92)":"rgba(248,241,227,0.92)";
-      const ink=c.theme==="light"?"#0f172a":"#2c221e";
-      const sub=c.theme==="light"?"#334155":"#4a3b32";
-      const brd=c.theme==="light"?"#cbd5e1":"#cbb89d";
-      css+=`
-        html{background:${c.theme==="light"?"#f1f5f9":"#efe6d5"}!important;}
-        .card,#rsTopBar{background:${bgCard}!important;color:${ink}!important;border-color:${brd}!important;}
-        .card *{color:${ink}!important;}
-        .card button{background:${c.theme==="light"?"#e2e8f0":"#e8dcc8"}!important;color:${ink}!important;border-color:${brd}!important;}
-        .card button *{color:${sub}!important;opacity:1!important;}
-        textarea,input,select{background:${c.theme==="light"?"#ffffff":"#fdf8ef"}!important;color:${ink}!important;border-color:${brd}!important;}
-      `;
-    }
-    st.textContent=css;
-  };
-  window.addEventListener("DOMContentLoaded",()=>setTimeout(()=>window.applyAppCfg(),120));
 })();
 </script>
 
