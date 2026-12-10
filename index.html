@@ -2924,5 +2924,142 @@ body{padding:8px 10px 76px!important;}
 })();
 </script>
 
+<style id="rsIolStyle">
+#rsV3Shell,#rsTopicSection,#rsCleanSubPills,#rsMediaStripBtn,#rsBottomNav{display:none!important;}
+body{padding:0 12px 28px!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif!important;}
+#iolTopShell{width:100%;max-width:680px;margin:0 auto 12px;}
+.iol-date-strip{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;font-size:0.72rem;color:var(--rs-sub);border-bottom:1px solid var(--rs-brd);}
+.iol-navbar{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--rs-brd);}
+.iol-brand{display:flex;align-items:center;gap:9px;}
+.iol-brand-mark{width:32px;height:32px;border-radius:8px;background:#0f766e;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:0.95rem;}
+.iol-nav-actions{display:flex;gap:6px;}
+.iol-icon-btn{width:34px;height:34px;border-radius:8px;background:var(--rs-card)!important;border:1px solid var(--rs-brd)!important;color:var(--rs-ink)!important;display:inline-flex;align-items:center;justify-content:center;font-size:0.95rem;cursor:pointer;}
+.iol-featured{margin-top:12px;padding:16px;border-radius:14px;background:linear-gradient(160deg,#0f766e 0%,#134e4a 100%);color:#f8fafc;border:1px solid rgba(255,255,255,0.14);}
+.iol-featured *{color:#f8fafc;}
+.iol-badge{display:inline-block;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,0.16);font-size:0.68rem;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;}
+.iol-sec-title{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:0.96rem;font-weight:800;color:var(--rs-ink);}
+.iol-sec-title::before{content:"";width:4px;height:16px;border-radius:4px;background:#0f766e;display:inline-block;}
+.iol-sections-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.iol-sec-card{padding:12px;border-radius:12px;background:var(--rs-card);border:1px solid var(--rs-brd);cursor:pointer;transition:border-color 0.15s;}
+.iol-sec-card:active{border-color:#10b981;}
+.iol-sec-card strong{display:block;font-size:0.84rem;color:var(--rs-ink);margin-bottom:3px;}
+.iol-sec-card p{margin:0;font-size:0.71rem;line-height:1.38;color:var(--rs-sub);}
+.iol-top-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.iol-top-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:var(--rs-card);border:1px solid var(--rs-brd);cursor:pointer;}
+.iol-top-num{width:24px;height:24px;border-radius:6px;background:rgba(16,185,129,0.16);color:#10b981;font-weight:800;font-size:0.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+</style>
+
+<script id="rsIolScript">
+(function(){
+  const HIJRI_TR=["Muharrem","Safer","Rebîülevvel","Rebîülâhir","Cemâziyelevvel","Cemâziyelâhir","Recep","Şaban","Ramazan","Şevval","Zilkade","Zilhicce"];
+  const FEATURED_QUOTES=[
+    {cat:"Günün Seçkisi • İhlas & Niyet",title:"Ameller Ancak Niyetlere Göre Değer Kazanır",body:"“Herkes yaptığı işin karşılığını niyetine göre alır. Kimin niyeti Allah’a ve Resûlü’ne varmaksa, hicreti Allah’a ve Resûlü’nedir.”",kw:"niyet"},
+    {cat:"Günün Seçkisi • Güzel Ahlak",title:"Müminlerin İman Bakımından En Kâmil Olanı",body:"“Müminlerin iman yönünden en olgunu, ahlâkı en güzel olanıdır. Sizin en hayırlınız da hanımlarına karşı en hayırlı olanınızdır.”",kw:"ahlak"},
+    {cat:"Günün Seçkisi • Kalp Huzuru",title:"Sabır ve Şükür Arasındaki Mümin Dengesi",body:"“Müminin durumu ne hoştur! Her hâli kendisi için hayırlıdır: Sevinirse şükreder hayır olur; başına darlık gelirse sabreder yine hayır olur.”",kw:"sabır"}
+  ];
+  let FEAT_IDX=0;
+  function getIolDateLine(){
+    const now=new Date();
+    const tr=now.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    try{
+      const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(now);
+      const d=p.find(x=>x.type==="day")?.value||"";
+      const m=parseInt(p.find(x=>x.type==="month")?.value||"1",10)-1;
+      const y=(p.find(x=>x.type==="year")?.value||"").replace(/\D/g,"");
+      return tr+" • "+d+" "+(HIJRI_TR[m]||"")+" "+y;
+    }catch(e){return tr;}
+  }
+  window.cycleIolFeatured=function(){
+    FEAT_IDX=(FEAT_IDX+1)%FEATURED_QUOTES.length;
+    const q=FEATURED_QUOTES[FEAT_IDX];
+    const box=document.getElementById("iolFeaturedBody");
+    if(!box)return;
+    box.innerHTML=`
+      <span class="iol-badge">${q.cat}</span>
+      <h2 style="margin:8px 0 6px;font-size:1.05rem;line-height:1.35;">${q.title}</h2>
+      <p style="margin:0 0 12px;font-size:0.8rem;line-height:1.5;opacity:0.94;">${q.body}</p>
+      <div style="display:flex;gap:8px;">
+        <button onclick="window.searchByTopicCard&&window.searchByTopicCard('${q.kw}')" style="padding:7px 14px;border-radius:8px;background:#fff!important;color:#0f766e!important;border:none!important;font-size:0.78rem;font-weight:800;cursor:pointer;">İlgili Hadisleri Oku →</button>
+        <button onclick="window.cycleIolFeatured()" style="padding:7px 12px;border-radius:8px;background:rgba(255,255,255,0.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,0.3)!important;font-size:0.78rem;font-weight:700;cursor:pointer;">Sonraki Seçki ↻</button>
+      </div>`;
+  };
+  function mountIslamOnlineLayout(){
+    if(document.getElementById("iolTopShell"))return;
+    const shell=document.createElement("header");
+    shell.id="iolTopShell";
+    shell.innerHTML=`
+      <div class="iol-date-strip">
+        <span id="iolDateText">${getIolDateLine()}</span>
+        <span style="color:#10b981;font-weight:700;">Külliyat Portalı</span>
+      </div>
+      <div class="iol-navbar">
+        <div class="iol-brand">
+          <button class="iol-icon-btn" onclick="if(typeof toggleRsDrawer==='function')toggleRsDrawer(true)" aria-label="Menü">☰</button>
+          <div class="iol-brand-mark">ر</div>
+          <div>
+            <div style="font-size:0.98rem;font-weight:800;line-height:1.1;">Riyazü's-Salihin</div>
+            <div style="font-size:0.67rem;color:var(--rs-sub);">Kur'an, Hadis & İslami İlimler</div>
+          </div>
+        </div>
+        <div class="iol-nav-actions">
+          <button class="iol-icon-btn" title="Kaydedilenler" onclick="window._rsV3Favs&&window._rsV3Favs()">🔖</button>
+          <button class="iol-icon-btn" title="Ara" onclick="const i=document.querySelector('input[placeholder*=Hadis]');if(i){i.scrollIntoView({behavior:'smooth'});i.focus();}">🔍</button>
+          <button class="iol-icon-btn" title="Görünüm & Ayarlar" onclick="if(typeof openAppSettings==='function')openAppSettings()">⚙️</button>
+        </div>
+      </div>
+
+      <section class="iol-featured" id="iolFeaturedBody"></section>
+
+      <div class="iol-sec-title">Ana Bölümler</div>
+      <div class="iol-sections-grid">
+        <div class="iol-sec-card" onclick="window._rsV3Quran&&window._rsV3Quran()">
+          <strong>📖 Kur'an-ı Kerim</strong>
+          <p>114 sure fihristi, Arapça hat, Türkçe meal ve sesli okuma.</p>
+        </div>
+        <div class="iol-sec-card" onclick="window._rsV3Hadis5k&&window._rsV3Hadis5k()">
+          <strong>📜 Hadis & İlimleri</strong>
+          <p>Riyazü's-Salihin ve 5.000+ Kütüb-i Sitte sahih hadis arşivi.</p>
+        </div>
+        <div class="iol-sec-card" onclick="window.openV3CalendarHub&&window.openV3CalendarHub(0)">
+          <strong>🕌 İbadet & Vakitler</strong>
+          <p>8 vakit namaz çizelgesi, Hicrî takvim ve kıble pusulası.</p>
+        </div>
+        <div class="iol-sec-card" onclick="window._rsV3Dua&&window._rsV3Dua()">
+          <strong>🤲 Tezkiye & Dua</strong>
+          <p>Günlük zikirler, Peygamber duaları ve ahlak okumaları.</p>
+        </div>
+        <div class="iol-sec-card" onclick="window._rsV3Ai&&window._rsV3Ai()">
+          <strong>✨ AI İslami Rehber</strong>
+          <p>Ayet ve hadis kaynaklı sorularınıza anında açıklamalar.</p>
+        </div>
+        <div class="iol-sec-card" onclick="window.openV3MediaGallery&&window.openV3MediaGallery()">
+          <strong>🖼️ Hat & Medya</strong>
+          <p>Paylaşılabilir hat madalyonları ve ayet/hadis kartları.</p>
+        </div>
+      </div>
+
+      <div class="iol-sec-title">En Çok Okunan Konular</div>
+      <div class="iol-top-list">
+        <div class="iol-top-row" onclick="window.searchByTopicCard&&window.searchByTopicCard('sabır')">
+          <span class="iol-top-num">1</span>
+          <div><strong style="font-size:0.8rem;">Zorluk ve Sıkıntılar Karşısında Sabır</strong><div style="font-size:0.68rem;color:var(--rs-sub);">Riyazü's-Salihin • Kalp Terbiyesi</div></div>
+        </div>
+        <div class="iol-top-row" onclick="window.searchByTopicCard&&window.searchByTopicCard('dua')">
+          <span class="iol-top-num">2</span>
+          <div><strong style="font-size:0.8rem;">Duanın Gücü ve Makbul Vakitler</strong><div style="font-size:0.68rem;color:var(--rs-sub);">İbadet & Münacat • Sahih Rivayetler</div></div>
+        </div>
+        <div class="iol-top-row" onclick="window.searchByTopicCard&&window.searchByTopicCard('komşu')">
+          <span class="iol-top-num">3</span>
+          <div><strong style="font-size:0.8rem;">Aile, Akraba ve Komşuluk Hukuku</strong><div style="font-size:0.68rem;color:var(--rs-sub);">İslam Ahlakı • Toplumsal Huzur</div></div>
+        </div>
+      </div>
+    `;
+    document.body.insertBefore(shell,document.body.firstChild);
+    window.cycleIolFeatured();
+  }
+  window.addEventListener("DOMContentLoaded",()=>setTimeout(mountIslamOnlineLayout,120));
+})();
+</script>
+
 </body>
 </html>
