@@ -2110,5 +2110,109 @@ window.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 
+<style id="rsDrawerStyle">
+#rsTopBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);backdrop-filter:blur(8px);position:sticky;top:6px;z-index:900;}
+#rsDrawerBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:9500;}
+#rsNavDrawer{position:fixed;top:0;left:0;bottom:0;width:285px;max-width:84vw;background:#0f172a;color:#f8fafc;border-right:1px solid rgba(56,189,248,0.3);z-index:9600;transform:translateX(-105%);transition:transform 0.24s ease;display:flex;flex-direction:column;padding:12px;overflow-y:auto;}
+#rsNavDrawer.open{transform:translateX(0);}
+.rs-acc-hd{width:100%;display:flex;justify-content:space-between;align-items:center;padding:9px 10px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;font-weight:700;font-size:0.82rem;cursor:pointer;}
+.rs-acc-bd{display:none;flex-direction:column;gap:5px;padding:6px 4px 2px 8px;}
+.rs-acc-bd.open{display:flex;}
+.rs-nav-item{width:100%;text-align:left;padding:8px 10px;border-radius:8px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.18);color:#f1f5f9;font-size:0.8rem;font-weight:600;cursor:pointer;}
+.rs-nav-item:active{background:rgba(56,189,248,0.25);}
+</style>
+<div id="rsDrawerBackdrop" onclick="toggleRsDrawer(false)"></div>
+<aside id="rsNavDrawer" aria-label="Ana Menü">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
+    <strong style="color:#34d399;font-size:0.98rem;">📚 Riyazü's-Salihin</strong>
+    <button onclick="toggleRsDrawer(false)" style="padding:4px 9px;border-radius:7px;background:rgba(248,113,113,0.18);color:#fca5a5;border:1px solid #ef4444;cursor:pointer;">✕</button>
+  </div>
+  <div id="rsDrawerMenuBody" style="flex:1;margin-top:4px;"></div>
+  <div id="rsDrawerQuickView" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);display:flex;gap:5px;flex-wrap:wrap;"></div>
+</aside>
+
+<script id="rsDrawerScript">
+function toggleRsDrawer(force){
+  const d=document.getElementById("rsNavDrawer"),b=document.getElementById("rsDrawerBackdrop");
+  if(!d||!b)return;
+  const open=typeof force==="boolean"?force:!d.classList.contains("open");
+  d.classList.toggle("open",open);
+  b.style.display=open?"block":"none";
+}
+function toggleRsAcc(idx){
+  document.querySelectorAll(".rs-acc-bd").forEach((el,i)=>{
+    if(i===idx)el.classList.toggle("open");
+    else el.classList.remove("open");
+  });
+}
+function initRsHybridDrawer(){
+  const h1=document.querySelector("h1");
+  if(h1&&!document.getElementById("rsTopBar")){
+    const bar=document.createElement("div");
+    bar.id="rsTopBar";
+    bar.innerHTML=`
+      <div style="display:flex;align-items:center;gap:9px;">
+        <button onclick="toggleRsDrawer(true)" style="padding:6px 10px;border-radius:8px;background:rgba(52,211,153,0.18);color:#6ee7b7;border:1px solid #10b981;font-size:1rem;font-weight:800;cursor:pointer;">☰</button>
+        <span style="font-size:1.05rem;font-weight:800;color:#34d399;">Riyazü's-Salihin</span>
+      </div>
+      <button onclick="if(typeof openAppSettings==='function')openAppSettings()" style="padding:6px 10px;border-radius:8px;background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid #38bdf8;font-size:0.8rem;font-weight:700;cursor:pointer;">⚙️ Ayarlar</button>`;
+    h1.parentNode.insertBefore(bar,h1);
+    h1.style.display="none";
+  }
+  const searchInp=document.querySelector("input[placeholder*='Hadis']");
+  const allBtns=Array.from(document.querySelectorAll("button")).filter(b=>{
+    if(b.closest("#rsTopBar")||b.closest("#rsNavDrawer")||b.id==="appSettingsBtn")return false;
+    if(searchInp&&(b.compareDocumentPosition(searchInp)&Node.DOCUMENT_POSITION_FOLLOWING))return true;
+    return false;
+  });
+  const groups=[
+    {title:"📖 Külliyat & Okuma",open:true,keys:["Kur'an","Hadis","Kitap","Klasör"],items:[]},
+    {title:"🕌 İbadet & Rehber",open:false,keys:["Vakit","Kıble","Namaz","Dua","Takvim"],items:[]},
+    {title:"🛠️ Araçlar & Keşfet",open:false,keys:["Ara","Danışman","Multimedya","Rastgele"],items:[]},
+    {title:"🎨 Görünüm & Yazı",open:false,keys:["Koyu","Açık","A-","A+"],items:[]}
+  ];
+  allBtns.forEach(btn=>{
+    const txt=(btn.textContent||"").trim();
+    if(!txt)return;
+    btn.style.display="none";
+    const g=groups.find(gr=>gr.keys.some(k=>txt.includes(k)))||groups[2];
+    g.items.push(btn);
+  });
+  const body=document.getElementById("rsDrawerMenuBody");
+  if(!body)return;
+  body.innerHTML="";
+  groups.forEach((g,gi)=>{
+    if(!g.items.length)return;
+    if(gi===3){
+      const qv=document.getElementById("rsDrawerQuickView");
+      if(qv)g.items.forEach(orig=>{
+        const b=document.createElement("button");
+        b.className="rs-nav-item";b.style.cssText="flex:1;text-align:center;padding:6px;";
+        b.textContent=orig.textContent.trim();
+        b.onclick=()=>{orig.click();};
+        qv.appendChild(b);
+      });
+      return;
+    }
+    const hd=document.createElement("button");
+    hd.className="rs-acc-hd";
+    hd.innerHTML=`<span>${g.title}</span><span>▾</span>`;
+    hd.onclick=()=>toggleRsAcc(gi);
+    const bd=document.createElement("div");
+    bd.className="rs-acc-bd"+(g.open?" open":"");
+    g.items.forEach(orig=>{
+      const item=document.createElement("button");
+      item.className="rs-nav-item";
+      item.textContent=orig.textContent.trim();
+      item.onclick=()=>{toggleRsDrawer(false);orig.click();};
+      bd.appendChild(item);
+    });
+    body.appendChild(hd);
+    body.appendChild(bd);
+  });
+}
+window.addEventListener("DOMContentLoaded",initRsHybridDrawer);
+</script>
+
 </body>
 </html>
