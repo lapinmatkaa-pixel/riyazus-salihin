@@ -2791,5 +2791,54 @@ body{padding-bottom:74px!important;}
 })();
 </script>
 
+<style id="rsMobileFitCss">
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important;margin:0!important;padding-left:0!important;padding-right:0!important;}
+body > div, main, section, header, #rsV3Shell, #rsHeroCard, #rsAiBanner, #rsBentoGrid, #rsTopicSection, #rsMediaStripBtn, #hadisList{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+body{padding:8px 10px 76px!important;}
+.rs-hero-top{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;gap:8px!important;}
+.rs-hero-top > div:first-child{flex:1!important;min-width:0!important;overflow:hidden!important;}
+#rsHeroSubClock{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.7rem!important;}
+#rsHeroCard > div:last-child{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:6px!important;width:100%!important;}
+#rsAiBanner{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;padding:9px 12px!important;}
+#rsAiBanner > div:first-child{min-width:0!important;flex:1!important;}
+.rs-bento{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;}
+.rs-bento-item{width:100%!important;min-width:0!important;padding:10px 8px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:4px!important;}
+.rs-bento-item > div{min-width:0!important;flex:1!important;}
+.rs-bento-item strong{display:block!important;font-size:0.8rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rs-bento-item small{display:block!important;font-size:0.65rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rs-bento-ico{font-size:1.3rem!important;flex-shrink:0!important;}
+.rs-topic-row{display:flex!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;}
+#rsMediaStripBtn{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;}
+#rsBottomNav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;max-width:100vw!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;z-index:9500!important;}
+</style>
+<script id="rsMobileFitScript">
+(function(){
+  try{
+    if(!document.querySelector('meta[name="viewport"]')){
+      const m=document.createElement("meta");m.name="viewport";m.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no";document.head.appendChild(m);
+    }
+    const M=["Muharrem","Safer","Rebîülevvel","Rebîülâhir","Cemâziyelevvel","Cemâziyelâhir","Recep","Şaban","Ramazan","Şevval","Zilkade","Zilhicce"];
+    function syncMobileUi(){
+      try{
+        const now=new Date(),tr=now.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+        const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(now);
+        const d=p.find(x=>x.type==="day")?.value||"";
+        const m=parseInt(p.find(x=>x.type==="month")?.value||"1",10)-1;
+        const y=(p.find(x=>x.type==="year")?.value||"").replace(/\D/g,"");
+        const clk=document.getElementById("rsHeroSubClock");
+        if(clk&&d)clk.textContent=tr+" • "+d+" "+(M[m]||"")+" "+y;
+      }catch(e){}
+    }
+    window.addEventListener("load",syncMobileUi);
+    setTimeout(syncMobileUi,400);
+  }catch(e){}
+})();
+</script>
+
 </body>
 </html>
