@@ -2840,5 +2840,89 @@ body{padding:8px 10px 76px!important;}
 })();
 </script>
 
+<style id="rsSukunetCss">
+#rsAiBanner,#rsMediaStripBtn{display:none!important;}
+#rsHeroCard{padding:13px 14px!important;margin-bottom:10px!important;border-radius:16px!important;}
+.rs-bento{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:10px!important;}
+.rs-bento-item{min-height:58px!important;padding:11px 10px!important;border-radius:14px!important;}
+.rs-sec-hdr{margin:6px 2px 6px!important;}
+.rs-topic-row{gap:8px!important;margin-bottom:8px!important;}
+.rs-topic-card{min-width:118px!important;border-radius:12px!important;}
+.rs-topic-art{height:52px!important;font-size:1.45rem!important;}
+.rs-topic-body{padding:6px 8px!important;}
+.rs-sub-pills{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;}
+.rs-sub-pills::-webkit-scrollbar{display:none;}
+.rs-sub-pill{padding:6px 11px;border-radius:99px;background:var(--rs-card);border:1px solid var(--rs-brd);color:var(--rs-ink);font-size:0.74rem;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0;}
+</style>
+
+<script id="rsSukunetScript">
+(function(){
+  const HIJRI_MONTHS=["Muharrem","Safer","Rebîülevvel","Rebîülâhir","Cemâziyelevvel","Cemâziyelâhir","Recep","Şaban","Ramazan","Şevval","Zilkade","Zilhicce"];
+  function formatTrueHijri(dt){
+    try{
+      const parts=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(dt);
+      const d=parts.find(p=>p.type==="day")?.value||"";
+      const m=parseInt(parts.find(p=>p.type==="month")?.value||"1",10)-1;
+      const y=(parts.find(p=>p.type==="year")?.value||"").replace(/\D/g,"");
+      return d+" "+(HIJRI_MONTHS[m]||"")+" "+y;
+    }catch(e){return "";}
+  }
+  function enforceCleanDate(){
+    const now=new Date();
+    const tr=now.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+    const hj=formatTrueHijri(now);
+    const full=tr+(hj?" • "+hj:"");
+    const clk=document.getElementById("rsHeroSubClock");
+    if(clk&&clk.textContent!==full)clk.textContent=full;
+    document.querySelectorAll("#hadisList div").forEach(el=>{
+      if(el.children.length===0&&(el.textContent||"").includes("MÖ ")&&hj)el.textContent="🌙 "+hj;
+    });
+  }
+  function applySukunetLayout(){
+    enforceCleanDate();
+    const bento=document.getElementById("rsBentoGrid");
+    if(bento&&!bento.dataset.sukunetDone){
+      bento.dataset.sukunetDone="1";
+      bento.innerHTML=`
+        <div class="rs-bento-item" onclick="window._rsV3Quran&&window._rsV3Quran()">
+          <div><strong>Kur'an-ı Kerim</strong><small>114 Sure & Sesli Meal</small></div>
+          <span class="rs-bento-ico">📖</span>
+        </div>
+        <div class="rs-bento-item" onclick="window._rsV3Hadis5k&&window._rsV3Hadis5k()">
+          <div><strong>5.000+ Hadis</strong><small>Kütüb-i Sitte Külliyatı</small></div>
+          <span class="rs-bento-ico">📜</span>
+        </div>
+        <div class="rs-bento-item" onclick="window.openV3CalendarHub&&window.openV3CalendarHub(0)">
+          <div><strong>Vakit & Takvim</strong><small>8 Vakit & Hicrî Günler</small></div>
+          <span class="rs-bento-ico">🕌</span>
+        </div>
+        <div class="rs-bento-item" onclick="window._rsV3Ai&&window._rsV3Ai()">
+          <div><strong>AI Danışman</strong><small>Hadis & Fıkıh Rehberi</small></div>
+          <span class="rs-bento-ico">✨</span>
+        </div>
+      `;
+    }
+    const topicSec=document.getElementById("rsTopicSection");
+    if(topicSec&&!document.getElementById("rsCleanSubPills")){
+      const pills=document.createElement("div");
+      pills.id="rsCleanSubPills";
+      pills.className="rs-sub-pills";
+      pills.innerHTML=`
+        <button class="rs-sub-pill" onclick="window.openV3MediaGallery&&window.openV3MediaGallery()">🖼️ Hat & Medya</button>
+        <button class="rs-sub-pill" onclick="window._rsV3Dua&&window._rsV3Dua()">🤲 Dua & Zikir</button>
+        <button class="rs-sub-pill" onclick="window._rsV3Favs&&window._rsV3Favs()">⭐ Favorilerim</button>
+        <button class="rs-sub-pill" onclick="window.openShelfLibrary&&window.openShelfLibrary()">📚 Raf Kütüphanesi</button>
+      `;
+      topicSec.parentNode.insertBefore(pills,topicSec.nextSibling);
+    }
+  }
+  window.addEventListener("DOMContentLoaded",()=>{
+    applySukunetLayout();
+    setTimeout(applySukunetLayout,180);
+    setInterval(enforceCleanDate,2000);
+  });
+})();
+</script>
+
 </body>
 </html>
