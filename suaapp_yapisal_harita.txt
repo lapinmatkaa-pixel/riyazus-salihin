@@ -1,0 +1,171 @@
+==================================================
+SUAAPP.COM/HADIS YAPISAL HARITA VE UNSURLAR RAPORU
+==================================================
+
+[1] SAYFA BAŞLIĞI: Hadis-i Şerifler — Buhârî, Müslim, Tirmizî Kaynaklı Sahih Hadisler · Şua
+  - Meta [viewport]: width=device-width, initial-scale=1.0
+  - Meta [description]: Sahih hadis kaynaklarından konularına göre kategorize edilmiş hadis-i şerifler.
+  - Meta [keywords]: islam, kuran meali, hadis, sahabe hayatları, peygamberler, dua, namaz vakitleri, risale-i nur, esma-
+  - Meta [robots]: index, follow, max-image-preview:large, max-snippet:-1
+  - Meta [author]: Şua — Köklüce Yazılım
+  - Meta [theme-color]: #103d2e
+  - Meta [rating]: general
+  - Meta [og:type]: website
+  - Meta [og:title]: Hadis-i Şerifler — Buhârî, Müslim, Tirmizî Kaynaklı Sahih Hadisler · Şua
+  - Meta [og:description]: Sahih hadis kaynaklarından konularına göre kategorize edilmiş hadis-i şerifler.
+  - Meta [og:url]: https://www.suaapp.com/hadis
+
+[2] TESPİT EDİLEN TEKNOLOJİ YIĞINI: Tailwind CSS
+
+[3] DAHİLİ ROTALAR / SAYFA AĞACI (56 adet):
+  -> /
+  -> /dualar
+  -> /esma-ul-husna
+  -> /hadis
+  -> /hadis/7169
+  -> /hadis/7170
+  -> /hadis/7171
+  -> /hadis/7172
+  -> /hadis/7173
+  -> /hadis/7174
+  -> /hadis/7175
+  -> /hadis/7176
+  -> /hadis/7177
+  -> /hadis/konu
+  -> /hadis/konu/%22If%20I%20were%20to%20take%20Khalil%20...%22
+  -> /hadis/konu/%28Allah%E2%80%99s%29%20Wish%20and%20Will
+  -> /hadis/konu/%E2%80%9C%E2%80%A6They%20want%20to%20change%20Allah%E2%80%99s%20Words%E2%80%A6.%E2%80%9D
+  -> /hadis/konu/%E2%80%9C%E2%80%A6but%20Allah%20was%20their%20Wali.%E2%80%9D
+  -> /hadis/konu/%E2%80%9CSome%20faces%20that%20Day%20shall%20be%20Nadirah.%20Looking%20at%20their%20Lord.%E2%80%9D
+  -> /hadis/konu/Acceptance%20of%20the%20information%20given%20by%20one%20truthful%20person%20in%20about%20all%20matters
+  -> /hadis/konu/CHAPTER
+  -> /hadis/konu/Ghazwa%20of%20Khaibar
+  -> /hadis/konu/Hajjat-ul-Wada
+  -> /hadis/konu/How%20did%20the%20oaths%20of%20the%20Prophet%20%28%EF%B7%BA%29%20use%20to%20be?
+  -> /hadis/konu/If%20anyone%20says%20Amin%20%5Bduring%20the%20Salat%20%28prayer%29%20at%20the%20end%20of%20the%20recitation%20of%20Surat%20Al-Fatiha%5D
+  -> /hadis/konu/Regarding%20Al-Haud
+  -> /hadis/konu/The%20Ghazwa%20of%20Al-Hudaibiya
+  -> /hadis/konu/The%20Ghazwa%20of%20Al-Khandaq%20or%20Al-Ahzab%20Battle
+  -> /hadis/konu/The%20Ghazwa%20of%20At-Taif
+  -> /hadis/konu/The%20Ghazwa%20of%20Dhat-ur-Riqa
+  -> /hadis/konu/The%20best%20property%20of%20a%20Muslim%20will%20be%20sheep
+  -> /hadis/konu/The%20characteristics%20of%20Iblis%20%28Satan%29%20and%20his%20soldiers
+  -> /hadis/konu/The%20characteristics%20of%20Paradise,%20and%20the%20fact%20that%20it%20has%20already%20been%20created
+  -> /hadis/konu/The%20curly%20hair
+  -> /hadis/konu/The%20days%20of%20Pre-Islamic%20Period%20of%20Ignorance
+  -> /hadis/konu/The%20description%20of%20Paradise%20and%20the%20Fire
+  -> /hadis/konu/The%20description%20of%20the%20Prophet%20%28%EF%B7%BA%29
+  -> /hadis/konu/The%20emigration%20of%20the%20Prophet%20%28%EF%B7%BA%29%20to%20Al-Madina
+  -> /hadis/konu/The%20killing%20of%20Abu%20Jahl
+  -> /hadis/konu/The%20merits%20of%20%27Umar%20bin%20Al-Khattab%20%D8%B1%D8%B6%D9%8A%20%D8%A7%D9%84%D9%84%D9%87%20%D8%B9%D9%86%D9%87
+  -> /hadis/konu/The%20reference%20to%20angels
+  -> /hadis/konu/The%20sickness%20of%20the%20Prophet%20%28%EF%B7%BA%29%20and%20his%20death
+  -> /hadis/konu/The%20signs%20of%20Prophethood%20in%20Islam
+  -> /hakkimizda
+  -> /iletisim
+  -> /kuran
+  -> /kuran-radyo
+  -> /misyon
+  -> /namaz-vakitleri
+  -> /peygamberler
+  -> /risale-i-nur
+  -> /sahabe
+  -> /tecvid-dersleri
+  -> /uygulama
+  -> /videolar
+  -> /vizyon
+
+[4] HARİCİ BAĞLANTILAR (15 adet):
+  -> https://apps.apple.com/sa/app/%C5%9Fua-i-slami-ya%C5%9Fam-asistan%C4%B1/id6760265899
+  -> https://asansordefteri.com
+  -> https://canlifabrika.com
+  -> https://canlifabrika.com/?utm_source=suaapp&utm_medium=web_banner&utm_campaign=suaapp_web&utm_content=canlifabrika_2_ust
+  -> https://dentsy.com.tr
+  -> https://fasontakip.com.tr
+  -> https://haritatakip.com
+  -> https://kokluce.net
+  -> https://kokluce.net/
+  -> https://konusanmuhasebe.com
+  -> https://mekaniq.com.tr
+  -> https://play.google.com/store/apps/details?id=com.hidayet.app&hl=tr
+  -> https://vrobotplatform.com
+  -> https://vshopplatform.com
+  -> https://vwebplatform.com
+
+[5] İÇERİK VE BAŞLIK HİYERARŞİSİ (H1-H4):
+  <H1> Hz. Peygamber'in (s.a.v.) Sözleri
+  <H2> Hadis Kütüphanesi
+  <H3> Sahih-i Buhari
+  <H3> Sahih-i Müslim
+  <H3> Sünen-i Tirmizi
+  <H3> Sünen-i Ebu Davud
+  <H3> Sünen-i Nesai
+  <H3> Sünen-i İbn Mace
+  <H3> Muvatta
+  <H3> Müsned-i Ahmed
+  <H2> Popüler Konular
+  <H2> Son Hadisler
+  <H3> Sağlık ve Boş Vakit
+  <H3> Merhamet
+  <H3> Sıla-i Rahim
+  <H3> Kolaylık
+  <H3> Niyet
+  <H3> “And We shall set up Balances of justice on the Day of Resurrection…”
+  <H3> The recitation of the Qur'an by an impious person or a hypocrite
+  <H3> The recitation of the Qur'an by an impious person or a hypocrite
+  <H3> The recitation of the Qur'an by an impious person or a hypocrite
+  <H4> Kütüphane
+  <H4> İçerik
+  <H4> Uygulama
+  <H4> Kurumsal
+
+[6] JAVASCRIPT MODÜLLERİ (2 adet) & API UÇ NOKTALARI:
+  [JS] https://www.suaapp.com/js/tanitim.js?v=1795186097
+  [JS] https://kokluce.net/assets/anma-10k.js
+  [API] /api/namaz-vakitleri/
+  [API] https://fonts.googleapis.com
+  [API] https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap
+
+[8] SITEMAP.XML HARİTASI (1892 URL):
+  * https://suaapp.com
+  * https://suaapp.com/sahabe
+  * https://suaapp.com/peygamberler
+  * https://suaapp.com/esma-ul-husna
+  * https://suaapp.com/kuran
+  * https://suaapp.com/dualar
+  * https://suaapp.com/hadis
+  * https://suaapp.com/risale-i-nur
+  * https://suaapp.com/hakkimizda
+  * https://suaapp.com/vizyon
+  * https://suaapp.com/misyon
+  * https://suaapp.com/iletisim
+  * https://suaapp.com/uygulama
+  * https://suaapp.com/namaz-vakitleri
+  * https://suaapp.com/videolar
+  * https://suaapp.com/kuran-radyo
+  * https://suaapp.com/namaz-vakitleri/adana
+  * https://suaapp.com/namaz-vakitleri/adiyaman
+  * https://suaapp.com/namaz-vakitleri/afyonkarahisar
+  * https://suaapp.com/namaz-vakitleri/agri
+  * https://suaapp.com/namaz-vakitleri/aksaray
+  * https://suaapp.com/namaz-vakitleri/amasya
+  * https://suaapp.com/namaz-vakitleri/ankara
+  * https://suaapp.com/namaz-vakitleri/antalya
+  * https://suaapp.com/namaz-vakitleri/ardahan
+  * https://suaapp.com/namaz-vakitleri/artvin
+  * https://suaapp.com/namaz-vakitleri/aydin
+  * https://suaapp.com/namaz-vakitleri/balikesir
+  * https://suaapp.com/namaz-vakitleri/bartin
+  * https://suaapp.com/namaz-vakitleri/batman
+
+[9] MEDYA (12 görsel) & ETKİLEŞİMLİ KONTROLLER (15 eleman):
+  [IMG] /tanitim/s/canlifabrika_2.webp
+  [IMG] https://kokluce.net/assets/logo/kokluce_simge.png
+  [IMG] https://kokluce.net/assets/logo/vrobot_simge.png
+  [IMG] https://kokluce.net/assets/logo/mekaniq_simge.png
+  [IMG] https://kokluce.net/assets/logo/fasontakip_simge.png
+  [IMG] https://kokluce.net/assets/logo/dentsy_simge.png
+  [IMG] https://kokluce.net/assets/logo/konusan_simge.png
+  [IMG] https://kokluce.net/assets/logo/vshop_simge.png
+  [IMG] https://kokluce.net/assets/logo/vweb_simge.png
+  [IMG] https://kokluce.net/assets/logo/canlifabrika_simge.png
