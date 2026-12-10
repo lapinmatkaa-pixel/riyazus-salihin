@@ -69,6 +69,7 @@
       <button id="booksQuickBtn" onclick="openRivayetBooks()" style="background:rgba(59,130,246,0.16);color:#60a5fa;border:1px solid #60a5fa;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📚 Kitaplar</button>
       <button id="globalSearchBtn" onclick="openGlobalCrossSearch()" style="background:rgba(251,191,36,0.16);color:#fbbf24;border:1px solid #fbbf24;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🔍 10 Eserde Ara</button>
       <button id="foldersQuickBtn" onclick="openStudyFoldersModal()" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid #34d399;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📁 Klasörler</button>
+      <button id="aiAdvisorQuickBtn" onclick="openIslamicAiAdvisor()" style="background:rgba(168,85,247,0.18);color:#d8b4fe;border:1px solid #a855f7;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤖 İslami AI Danışman</button>
       </div>
     </div>
     <div class="progress-wrap" title="Okuma İlerlemesi"><div class="progress-bar" id="progressBar"></div></div>
@@ -1309,6 +1310,263 @@ window.addEventListener("DOMContentLoaded", () => {
   const targetNode = document.getElementById("hadisList") || document.body;
   hubObserver.observe(targetNode, { childList: true, subtree: true });
 });
+</script>
+
+
+<script id="islamicAiAdvisorScript">
+const AI_CATEGORIES = [
+  {
+    id: "fikih",
+    name: "Fıkıh & İbadet",
+    icon: "🕌",
+    color: "#34d399",
+    keywords: ["namaz", "abdest", "gusül", "oruç", "sahur", "iftar", "zekat", "zekât", "fitre", "hac", "umre", "kurban", "helal", "haram", "caiz", "farz", "vacip", "sünnet", "mekruh", "secde", "rüku", "sefer", "cemaat", "cuma", "teyemmüm", "faiz", "ticaret", "nikah", "talak", "miras"],
+    guidance: "Fıkıh ve ibadet meselelerinde temel ölçü Kur'an-ı Kerim, sahih Sünnet ve müçtehit imamların icmâ/ictihad birikimidir. İbadetlerin sıhhati için şart ve rükünlerine riayet edilmesi esastır."
+  },
+  {
+    id: "hadis",
+    name: "Hadis & Sünnet",
+    icon: "📜",
+    color: "#60a5fa",
+    keywords: ["hadis", "rivayet", "ravi", "ravî", "sened", "isnad", "sahih", "hasen", "zayıf", "mevzu", "buhari", "buhârî", "müslim", "tirmizi", "ebu davud", "nesai", "ibn mace", "kütüb-i sitte", "riyaz", "nevevi", "sünnet"],
+    guidance: "Hadis ilminde rivâyetlerin sıhhati sened zinciri (ravîlerin adalet ve zabtı) ile metin tenkidi esaslarına göre değerlendirilir; Kütüb-i Sitte ve Riyazü's-Salihin temel başvuru kaynaklarıdır."
+  },
+  {
+    id: "tefsir",
+    name: "Tefsir & Kur'an",
+    icon: "📖",
+    color: "#fbbf24",
+    keywords: ["ayet", "âyet", "sure", "sûre", "kuran", "kur'an", "tefsir", "meal", "nüzul", "tilavet", "fatiha", "bakara", "ihlas", "tecvid", "mukabele", "vahiy"],
+    guidance: "Kur'an-ı Kerim ayetleri; nüzul sebepleri, siyak-sibak bütünlüğü, Peygamber Efendimizin (s.a.v.) beyanı ve sahabe/tabiin tefsir geleneği ışığında anlaşılır."
+  },
+  {
+    id: "akaid",
+    name: "Akaid & İman",
+    icon: "✨",
+    color: "#c084fc",
+    keywords: ["iman", "inanç", "akaid", "tevhid", "şirk", "kader", "kaza", "melek", "ahiret", "kıyamet", "kabir", "sırat", "mizan", "cennet", "cehennem", "şefaat", "peygamber", "mucize", "esma"],
+    guidance: "Ehl-i Sünnet akaidinde iman esasları (Allah'a, meleklerine, kitaplarına, peygamberlerine, ahiret gününe, kaza ve kadere iman) kesin naslarla sabittir."
+  },
+  {
+    id: "siyer",
+    name: "Siyer & İslam Tarihi",
+    icon: "🧭",
+    color: "#f472b6",
+    keywords: ["siyer", "hicret", "bedir", "uhud", "hendek", "hudeybiye", "mekke", "medine", "sahabe", "ensar", "muhacir", "veda hutbesi", "gazve", "seriyye", "hazreti", "hz.", "peygamberimizin hayatı"],
+    guidance: "Siyer-i Nebî, Hz. Peygamber'in (s.a.v.) Mekke ve Medine dönemlerindeki tebliğ, devlet yönetimi, ahlak ve strateji örnekliğini kronolojik ve ibret eksenli sunar."
+  },
+  {
+    id: "ahlak",
+    name: "Ahlak & Günlük Yaşam",
+    icon: "🌿",
+    color: "#2dd4bf",
+    keywords: ["ahlak", "edep", "sabır", "şükür", "tevekkül", "ihlas", "ihlâs", "niyet", "anne", "baba", "komşu", "kul hakkı", "gıybet", "yalan", "emanet", "merhamet", "tevazu", "öfke", "affetmek", "sadaka", "iyilik"],
+    guidance: "İslam ahlakı; niyetin halis kılınması, kul hakkına azami riayet, aile ve komşuluk hukukunun korunması ve nefsin tezkiye edilmesi üzerine kuruludur."
+  }
+];
+
+const QUICK_AI_PROMPTS = [
+  "Namazda tadil-i erkan ve huşu nasıl sağlanır?",
+  "Orucu bozan ve bozmayan durumlar nelerdir?",
+  "Zekât kimlere verilir ve nisap miktarı nedir?",
+  "Hac ve umre ibadetinin farzları nelerdir?",
+  "Kul hakkı ve helalleşme hakkında hadisler nelerdir?",
+  "Sahih hadis nasıl anlaşılır, Kütüb-i Sitte nedir?"
+];
+
+function classifyIslamicQuestion(q) {
+  const low = q.toLowerCase();
+  let best = AI_CATEGORIES[5]; // Varsayılan: Ahlak & Günlük Yaşam
+  let maxScore = 0;
+  for (const cat of AI_CATEGORIES) {
+    let score = 0;
+    for (const kw of cat.keywords) {
+      if (low.includes(kw)) score += (kw.length > 4 ? 2 : 1);
+    }
+    if (score > maxScore) {
+      maxScore = score;
+      best = cat;
+    }
+  }
+  return best;
+}
+
+function getAiHistory() {
+  try {
+    return JSON.parse(localStorage.getItem("rs_ai_advisor_history") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAiHistory(arr) {
+  localStorage.setItem("rs_ai_advisor_history", JSON.stringify(arr.slice(0, 15)));
+}
+
+async function askIslamicAdvisor(customQ) {
+  const inputEl = document.getElementById("aiQuestionInput");
+  const question = (customQ !== undefined ? customQ : (inputEl ? inputEl.value : "")).trim();
+  if (!question) return;
+  if (inputEl) inputEl.value = question;
+
+  const outEl = document.getElementById("aiAdvisorOutput");
+  if (outEl) {
+    outEl.innerHTML = `<div class="card" style="text-align:center;padding:18px;opacity:0.85;">⏳ Soru sınıflandırılıyor ve 11 İslami kaynak eser taranıyor...</div>`;
+  }
+
+  const category = classifyIslamicQuestion(question);
+  const stopWords = new Set(["nedir", "nasıl", "nelerdir", "hakkında", "hangi", "için", "ile", "veya", "gibi", "olan", "olur", "mu", "mı", "mi", "mü", "ne", "bir", "bu", "şu", "da", "de"]);
+  const terms = question.toLowerCase()
+    .replace(/[?!.,;:'"()]/g, " ")
+    .split(/\s+/)
+    .filter(w => w.length > 2 && !stopWords.has(w));
+
+  // 1. Riyazü's-Salihin içi tarama (sayfadaki yüklü veri veya data/hadisler.json)
+  let rsMatches = [];
+  try {
+    let hadisPool = (typeof allHadisler !== "undefined" && Array.isArray(allHadisler) && allHadisler.length) ? allHadisler : null;
+    if (!hadisPool) {
+      const hr = await fetch("data/hadisler.json");
+      hadisPool = await hr.json();
+    }
+    for (const h of hadisPool) {
+      const text = ((h.baslik || h.bab || "") + " " + (h.turkce || h.metin || "")).toLowerCase();
+      let sc = 0;
+      for (const t of terms) {
+        if (text.includes(t)) sc += 2;
+      }
+      if (sc > 0) {
+        rsMatches.push({
+          score: sc,
+          source: "Riyazü's-Salihin (İmam Nevevî)",
+          title: (h.no ? `Hadis #${h.no} — ` : "") + (h.bab || h.baslik || "Rivâyet"),
+          snippet: (h.turkce || h.metin || "").slice(0, 260),
+          bookId: "",
+          fasilId: ""
+        });
+      }
+    }
+    rsMatches.sort((a, b) => b.score - a.score);
+  } catch (e) {}
+
+  // 2. 10 Rivâyet & Kaynak Eser (2.457 fasıl) merkezi indeksi tarama
+  let bookMatches = [];
+  try {
+    const idx = await ensureCentralIndex();
+    for (const item of (idx.items || [])) {
+      const hay = ((item.t || "") + " " + (item.s || "")).toLowerCase();
+      let sc = 0;
+      for (const t of terms) {
+        if ((item.t || "").toLowerCase().includes(t)) sc += 3;
+        else if (hay.includes(t)) sc += 1;
+      }
+      if (sc > 0) {
+        bookMatches.push({
+          score: sc,
+          source: item.bt,
+          title: item.t,
+          snippet: item.s,
+          bookId: item.b,
+          fasilId: item.f
+        });
+      }
+    }
+    bookMatches.sort((a, b) => b.score - a.score);
+  } catch (e) {}
+
+  const topEvidence = [...rsMatches.slice(0, 2), ...bookMatches.slice(0, 3)];
+
+  const answerHtml = `
+    <div class="card" style="border:1px solid ${category.color};margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span style="background:${category.color}22;color:${category.color};border:1px solid ${category.color}66;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">
+          ${category.icon} Otomatik Kategori: ${category.name}
+        </span>
+        <span style="font-size:0.72rem;opacity:0.7;">📚 ${topEvidence.length} Kaynak Delil Eşleşti</span>
+      </div>
+
+      <div style="margin-top:10px;font-weight:700;font-size:0.98rem;color:#f8fafc;">Soru: "${question}"</div>
+
+      <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid ${category.color};font-size:0.86rem;line-height:1.55;">
+        <strong>🧭 Usûl ve Rehberlik Özeti:</strong><br/>
+        ${category.guidance}
+      </div>
+
+      <div style="margin-top:12px;font-weight:700;font-size:0.86rem;color:#fbbf24;">📖 Kaynak Eserlerden İlgili Delil ve Fasıllar:</div>
+      ${topEvidence.length === 0 ? `
+        <div style="margin-top:6px;font-size:0.82rem;opacity:0.8;">Bu soru için doğrudan kelime eşleşmesi sınırlı kaldı. Daha genel kavramlarla (örneğin <em>namaz, oruç, zekât, hac, sabır, kul hakkı</em>) sorarak 11 eserdeki ilgili fasıllara ulaşabilirsiniz.</div>
+      ` : topEvidence.map((ev, i) => `
+        <div style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:0.74rem;color:#93c5fd;font-weight:600;">[${i+1}] ${ev.source}</span>
+            ${ev.bookId ? `<button onclick="openBookFasil('${ev.bookId}', '${ev.fasilId}')" style="background:#3b82f6;color:#fff;border:none;padding:3px 8px;border-radius:6px;font-size:0.72rem;cursor:pointer;">Faslı Oku →</button>` : ""}
+          </div>
+          <div style="font-weight:700;font-size:0.85rem;margin-top:4px;">${ev.title}</div>
+          <div style="font-size:0.8rem;opacity:0.88;margin-top:4px;line-height:1.5;">"${ev.snippet}..."</div>
+        </div>
+      `).join("")}
+
+      <div style="margin-top:10px;font-size:0.73rem;opacity:0.65;border-top:1px solid rgba(255,255,255,0.08);padding-top:6px;">
+        ℹ️ Not: Sunulan cevaplar kütüphanedeki sahih hadis ve klasik fıkıh/siyer kaynaklarından otomatik derlenmiştir. Özel fıkhî fetva gerektiren durumlarda ehil bir ilim heyetine danışılması tavsiye edilir.
+      </div>
+    </div>
+  `;
+
+  if (outEl) outEl.innerHTML = answerHtml;
+
+  const hist = getAiHistory();
+  hist.unshift({ q: question, cat: category.name, icon: category.icon, date: new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"}) });
+  saveAiHistory(hist);
+}
+
+function openIslamicAiAdvisor() {
+  const listEl = document.getElementById("hadisList") || document.querySelector("main") || document.body;
+  const hist = getAiHistory();
+
+  listEl.innerHTML = `
+    <div class="card" style="border:1px solid rgba(192,132,252,0.45);margin-bottom:12px;">
+      <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="color:#c084fc;font-weight:700;font-size:1.05rem;">🤖 İslami Yapay Zeka Danışmanı</span>
+        <button onclick="location.reload()" style="background:rgba(255,255,255,0.1);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:5px 10px;border-radius:8px;cursor:pointer;">← Ana Liste</button>
+      </div>
+      <p style="font-size:0.82rem;opacity:0.85;margin-top:6px;line-height:1.5;">
+        Fıkıh, tefsir, hadis, akaid, siyer ve günlük ibadet sorularınızı yazın; sistem soruyu otomatik sınıflandırarak <strong>Riyazü's-Salihin ve 10 Rivâyet Eseri</strong> içinden kaynaklı cevap üretir.
+      </p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+        ${AI_CATEGORIES.map(c => `<span style="font-size:0.7rem;padding:2px 8px;border-radius:999px;background:${c.color}18;color:${c.color};border:1px solid ${c.color}44;">${c.icon} ${c.name}</span>`).join("")}
+      </div>
+
+      <div style="display:flex;gap:6px;margin-top:12px;">
+        <input id="aiQuestionInput" type="text" onkeydown="if(event.key==='Enter') askIslamicAdvisor()" placeholder="Dini sorunuzu yazın (örn: Namazda tadil-i erkan nedir?)..." style="flex:1;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(192,132,252,0.45);" />
+        <button onclick="askIslamicAdvisor()" style="background:#a855f7;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:700;cursor:pointer;">Sor →</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div style="font-size:0.74rem;opacity:0.7;margin-bottom:5px;">⚡ Örnek İbadet & İlim Soruları:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${QUICK_AI_PROMPTS.map(qp => `<button onclick="askIslamicAdvisor('${qp.replace(/'/g, "\'")}')" style="background:rgba(255,255,255,0.06);color:inherit;border:1px solid rgba(255,255,255,0.14);padding:4px 8px;border-radius:6px;font-size:0.74rem;cursor:pointer;text-align:left;">${qp}</button>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div id="aiAdvisorOutput"></div>
+
+    ${hist.length ? `
+      <div class="card" style="margin-top:10px;">
+        <div style="font-size:0.82rem;font-weight:700;color:#94a3b8;margin-bottom:6px;">🕒 Son Danışılan Sorular</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${hist.slice(0, 5).map(h => `
+            <button onclick="askIslamicAdvisor('${h.q.replace(/'/g, "\'")}')" style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);color:inherit;border:1px solid rgba(255,255,255,0.08);padding:6px 10px;border-radius:6px;font-size:0.78rem;cursor:pointer;text-align:left;">
+              <span>${h.icon} ${h.q}</span>
+              <span style="font-size:0.68rem;opacity:0.6;">${h.cat}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
+  `;
+}
 </script>
 
 </body>
