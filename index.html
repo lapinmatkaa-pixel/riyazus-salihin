@@ -2015,60 +2015,128 @@ async function openQuranHub(tab,sNo){
 
 <button id="sysShortcutsBtn" onclick="openSysShortcutsHub()" style="background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid #38bdf8;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">⚙️ Sistem Ayarları</button>
 <script id="sysShortcutsScript">
+const SYS_CATS=["Tümü","Ağ & Bağlantı","Bağlı Cihazlar","Ekran","Ses","Uygulamalar","Pil & Depolama","Gizlilik & Güvenlik","Sistem & Geliştirici"];
 const SYS_SHORTCUTS=[
-  {title:"Wi-Fi Ayarları",desc:"Kablosuz ağ bağlantıları ve kayıtlı ağlar",intent:"intent:#Intent;action=android.settings.WIFI_SETTINGS;end",adb:"am start -a android.settings.WIFI_SETTINGS"},
-  {title:"Bluetooth Ayarları",desc:"Eşleştirilmiş cihazlar ve kablosuz ses",intent:"intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end",adb:"am start -a android.settings.BLUETOOTH_SETTINGS"},
-  {title:"Ekran ve Parlaklık",desc:"Parlaklık düzeyi, karanlık mod ve ekran süresi",intent:"intent:#Intent;action=android.settings.DISPLAY_SETTINGS;end",adb:"am start -a android.settings.DISPLAY_SETTINGS"},
-  {title:"Ses ve Titreşim",desc:"Medya, bildirim, alarm sesleri ve titreşim",intent:"intent:#Intent;action=android.settings.SOUND_SETTINGS;end",adb:"am start -a android.settings.SOUND_SETTINGS"},
-  {title:"Bildirim Ayarları",desc:"Uygulama ve sistem bildirim izinleri",intent:"intent:#Intent;action=android.settings.NOTIFICATION_SETTINGS;end",adb:"am start -a android.settings.NOTIFICATION_SETTINGS"},
-  {title:"Uygulama Yöneticisi",desc:"Yüklü uygulamalar, izinler ve önbellek",intent:"intent:#Intent;action=android.settings.APPLICATION_SETTINGS;end",adb:"am start -a android.settings.APPLICATION_SETTINGS"},
-  {title:"Depolama Alanı",desc:"Dahili depolama ve boş alan yönetimi",intent:"intent:#Intent;action=android.settings.INTERNAL_STORAGE_SETTINGS;end",adb:"am start -a android.settings.INTERNAL_STORAGE_SETTINGS"},
-  {title:"Tarih ve Saat",desc:"Saat dilimi, otomatik saat ve biçim ayarları",intent:"intent:#Intent;action=android.settings.DATE_SETTINGS;end",adb:"am start -a android.settings.DATE_SETTINGS"}
+  {id:"wifi",cat:"Ağ & Bağlantı",t:"Wi-Fi Ayarları",a:"android.settings.WIFI_SETTINGS"},
+  {id:"wifi_ip",cat:"Ağ & Bağlantı",t:"Gelişmiş Wi-Fi & IP",a:"android.settings.WIFI_IP_SETTINGS"},
+  {id:"wireless",cat:"Ağ & Bağlantı",t:"Kablosuz & Ağlar",a:"android.settings.WIRELESS_SETTINGS"},
+  {id:"data_roam",cat:"Ağ & Bağlantı",t:"Mobil Veri & Dolaşım",a:"android.settings.DATA_ROAMING_SETTINGS"},
+  {id:"data_use",cat:"Ağ & Bağlantı",t:"Veri Kullanımı",a:"android.settings.DATA_USAGE_SETTINGS"},
+  {id:"airplane",cat:"Ağ & Bağlantı",t:"Uçak Modu",a:"android.settings.AIRPLANE_MODE_SETTINGS"},
+  {id:"apn",cat:"Ağ & Bağlantı",t:"Erişim Noktası Adları (APN)",a:"android.settings.APN_SETTINGS"},
+  {id:"net_op",cat:"Ağ & Bağlantı",t:"Şebeke Operatörleri",a:"android.settings.NETWORK_OPERATOR_SETTINGS"},
+  {id:"vpn",cat:"Ağ & Bağlantı",t:"VPN Ayarları",a:"android.settings.VPN_SETTINGS"},
+  {id:"bt",cat:"Bağlı Cihazlar",t:"Bluetooth Ayarları",a:"android.settings.BLUETOOTH_SETTINGS"},
+  {id:"nfc",cat:"Bağlı Cihazlar",t:"NFC Ayarları",a:"android.settings.NFC_SETTINGS"},
+  {id:"nfc_pay",cat:"Bağlı Cihazlar",t:"Temassız Ödeme (NFC)",a:"android.settings.NFC_PAYMENT_SETTINGS"},
+  {id:"cast",cat:"Bağlı Cihazlar",t:"Ekran Yansıtma (Cast)",a:"android.settings.CAST_SETTINGS"},
+  {id:"print",cat:"Bağlı Cihazlar",t:"Yazdırma Servisleri",a:"android.settings.ACTION_PRINT_SETTINGS"},
+  {id:"display",cat:"Ekran",t:"Ekran & Parlaklık",a:"android.settings.DISPLAY_SETTINGS"},
+  {id:"night",cat:"Ekran",t:"Gece Işığı / Okuma Modu",a:"android.settings.NIGHT_DISPLAY_SETTINGS"},
+  {id:"wallpaper",cat:"Ekran",t:"Duvar Kağıdı & Stil",a:"android.settings.WALLPAPER_SETTINGS"},
+  {id:"home",cat:"Ekran",t:"Ana Ekran & Başlatıcı",a:"android.settings.HOME_SETTINGS"},
+  {id:"dream",cat:"Ekran",t:"Ekran Koruyucu",a:"android.settings.DREAM_SETTINGS"},
+  {id:"caption",cat:"Ekran",t:"Altyazı Tercihleri",a:"android.settings.CAPTIONING_SETTINGS"},
+  {id:"sound",cat:"Ses",t:"Ses ve Titreşim",a:"android.settings.SOUND_SETTINGS"},
+  {id:"dnd",cat:"Ses",t:"Rahatsız Etmeyin (DND)",a:"android.settings.ZEN_MODE_SETTINGS"},
+  {id:"dnd_prio",cat:"Ses",t:"DND Öncelik Ayarları",a:"android.settings.ZEN_MODE_PRIORITY_SETTINGS"},
+  {id:"notif",cat:"Ses",t:"Bildirim Ayarları",a:"android.settings.NOTIFICATION_SETTINGS"},
+  {id:"notif_list",cat:"Ses",t:"Bildirim Erişimi",a:"android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"},
+  {id:"apps",cat:"Uygulamalar",t:"Uygulama Yöneticisi",a:"android.settings.APPLICATION_SETTINGS"},
+  {id:"all_apps",cat:"Uygulamalar",t:"Tüm Uygulamalar",a:"android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS"},
+  {id:"def_apps",cat:"Uygulamalar",t:"Varsayılan Uygulamalar",a:"android.settings.MANAGE_DEFAULT_APPS_SETTINGS"},
+  {id:"overlay",cat:"Uygulamalar",t:"Diğer Uygulamaların Üzerinde Göster",a:"android.settings.action.MANAGE_OVERLAY_PERMISSION"},
+  {id:"write_set",cat:"Uygulamalar",t:"Sistem Ayarlarını Değiştirme",a:"android.settings.action.MANAGE_WRITE_SETTINGS"},
+  {id:"unk_src",cat:"Uygulamalar",t:"Bilinmeyen Uygulamaları Yükle",a:"android.settings.MANAGE_UNKNOWN_APP_SOURCES"},
+  {id:"usage_acc",cat:"Uygulamalar",t:"Kullanım Erişimi",a:"android.settings.USAGE_ACCESS_SETTINGS"},
+  {id:"webv",cat:"Uygulamalar",t:"Android System WebView",a:"android.settings.WEBVIEW_SETTINGS"},
+  {id:"battery",cat:"Pil & Depolama",t:"Pil Kullanımı",a:"android.settings.BATTERY_SAVER_SETTINGS"},
+  {id:"bat_opt",cat:"Pil & Depolama",t:"Pil Optimizasyonu Yoksay",a:"android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS"},
+  {id:"storage",cat:"Pil & Depolama",t:"Depolama Alanı",a:"android.settings.INTERNAL_STORAGE_SETTINGS"},
+  {id:"sd_card",cat:"Pil & Depolama",t:"Hafıza Kartı & USB",a:"android.settings.MEMORY_CARD_SETTINGS"},
+  {id:"privacy",cat:"Gizlilik & Güvenlik",t:"Gizlilik Paneli",a:"android.settings.PRIVACY_SETTINGS"},
+  {id:"security",cat:"Gizlilik & Güvenlik",t:"Güvenlik Ayarları",a:"android.settings.SECURITY_SETTINGS"},
+  {id:"biometric",cat:"Gizlilik & Güvenlik",t:"Parmak İzi & Biyometri",a:"android.settings.BIOMETRIC_ENROLL"},
+  {id:"location",cat:"Gizlilik & Güvenlik",t:"Konum Servisleri",a:"android.settings.LOCATION_SOURCE_SETTINGS"},
+  {id:"dev_admin",cat:"Gizlilik & Güvenlik",t:"Cihaz Yöneticisi Uygulamaları",a:"android.settings.DEVICE_ADMIN_SETTINGS"},
+  {id:"cred",cat:"Gizlilik & Güvenlik",t:"Güvenlik Sertifikaları",a:"android.settings.TRUSTED_CREDENTIALS_SETTINGS"},
+  {id:"accounts",cat:"Gizlilik & Güvenlik",t:"Hesaplar ve Senkronizasyon",a:"android.settings.SYNC_SETTINGS"},
+  {id:"add_acc",cat:"Gizlilik & Güvenlik",t:"Yeni Hesap Ekle",a:"android.settings.ADD_ACCOUNT_SETTINGS"},
+  {id:"dev_opt",cat:"Sistem & Geliştirici",t:"Geliştirici Seçenekleri",a:"android.settings.APPLICATION_DEVELOPMENT_SETTINGS"},
+  {id:"about",cat:"Sistem & Geliştirici",t:"Telefon Hakkında",a:"android.settings.DEVICE_INFO_SETTINGS"},
+  {id:"date",cat:"Sistem & Geliştirici",t:"Tarih ve Saat",a:"android.settings.DATE_SETTINGS"},
+  {id:"lang",cat:"Sistem & Geliştirici",t:"Dil ve Giriş",a:"android.settings.LOCALE_SETTINGS"},
+  {id:"kbd",cat:"Sistem & Geliştirici",t:"Sanal Klavye Ayarları",a:"android.settings.INPUT_METHOD_SETTINGS"},
+  {id:"spell",cat:"Sistem & Geliştirici",t:"Yazım Denetimi",a:"android.settings.SPELL_CHECKER_SETTINGS"},
+  {id:"dict",cat:"Sistem & Geliştirici",t:"Kişisel Sözlük",a:"android.settings.USER_DICTIONARY_SETTINGS"},
+  {id:"tts",cat:"Sistem & Geliştirici",t:"Metin Okuma (TTS)",a:"com.android.settings.TTS_SETTINGS"},
+  {id:"voice",cat:"Sistem & Geliştirici",t:"Sesli Giriş",a:"android.settings.VOICE_INPUT_SETTINGS"},
+  {id:"access",cat:"Sistem & Geliştirici",t:"Erişilebilirlik",a:"android.settings.ACCESSIBILITY_SETTINGS"},
+  {id:"search_s",cat:"Sistem & Geliştirici",t:"Arama & Asistan",a:"android.settings.SEARCH_SETTINGS"},
+  {id:"backup",cat:"Sistem & Geliştirici",t:"Yedekleme ve Sıfırlama",a:"android.settings.PRIVACY_SETTINGS"},
+  {id:"sys_upd",cat:"Sistem & Geliştirici",t:"Sistem Güncellemesi",a:"android.settings.SYSTEM_UPDATE_SETTINGS"},
+  {id:"vr",cat:"Sistem & Geliştirici",t:"VR Yardımcıları",a:"android.settings.VR_LISTENER_SETTINGS"},
+  {id:"zen_auto",cat:"Sistem & Geliştirici",t:"Otomatik Kurallar",a:"android.settings.ZEN_MODE_AUTOMATION_SETTINGS"}
 ];
-let wakeLockRef=null;
-async function toggleWakeLockPref(){
-  const st=document.getElementById("wakeLockStatus");
-  try{
-    if(wakeLockRef){await wakeLockRef.release();wakeLockRef=null;if(st)st.textContent="Kapalı";return;}
-    if("wakeLock"in navigator){wakeLockRef=await navigator.wakeLock.request("screen");if(st)st.textContent="Aktif";}
-    else if(st)st.textContent="Desteklenmiyor";
-  }catch(e){if(st)st.textContent="İzin gerekli";}
-}
-async function requestNotifPref(){
-  const st=document.getElementById("notifPermStatus");
-  if(!("Notification"in window)){if(st)st.textContent="Desteklenmiyor";return;}
-  const res=await Notification.requestPermission();
-  if(st)st.textContent=res==="granted"?"İzin Verildi":res;
-}
-function copySysCmd(txt){
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(()=>{});
-  alert("Kopyalandı:\n"+txt);
-}
+let SYS_CAT="Tümü";
+function getSysFavs(){try{return JSON.parse(localStorage.getItem("rs_sys_favs")||'["wifi","dev_opt","battery","apps"]');}catch(e){return["wifi","dev_opt","battery","apps"];}}
+function saveSysFavs(a){localStorage.setItem("rs_sys_favs",JSON.stringify(a));}
+function toggleSysFav(id){const f=getSysFavs(),i=f.indexOf(id);i>-1?f.splice(i,1):f.push(id);saveSysFavs(f);openSysShortcutsHub();}
+function moveSysFav(id,dir){const f=getSysFavs(),i=f.indexOf(id),ni=i+dir;if(i<0||ni<0||ni>=f.length)return;[f[i],f[ni]]=[f[ni],f[i]];saveSysFavs(f);openSysShortcutsHub();}
+function getSysQs3(){try{return JSON.parse(localStorage.getItem("rs_sys_qs3")||'["wifi","bt","battery"]');}catch(e){return["wifi","bt","battery"];}}
+function toggleSysQs3(id){const q=getSysQs3(),i=q.indexOf(id);if(i>-1)q.splice(i,1);else{if(q.length>=3)q.shift();q.push(id);}localStorage.setItem("rs_sys_qs3",JSON.stringify(q));openSysShortcutsHub();}
+function copySysCmd(act){const cmd="am start -a "+act;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cmd).catch(()=>{});alert("Kopyalandı:\n"+cmd);}
 function openSysShortcutsHub(){
   const el=document.getElementById("hadisList")||document.body;
-  el.scrollIntoView({behavior:"smooth",block:"start"});
+  const prevQ=(document.getElementById("sysSearchInp")?.value||"");
+  const favIds=getSysFavs(),qs3Ids=getSysQs3(),byId=Object.fromEntries(SYS_SHORTCUTS.map(x=>[x.id,x]));
+  const favObjs=favIds.map(id=>byId[id]).filter(Boolean);
+  const qs3Objs=qs3Ids.map(id=>byId[id]).filter(Boolean);
+  const q=prevQ.trim().toLowerCase();
+  const list=SYS_SHORTCUTS.filter(s=>(SYS_CAT==="Tümü"||s.cat===SYS_CAT)&&(!q||s.t.toLowerCase().includes(q)||s.cat.toLowerCase().includes(q)||s.a.toLowerCase().includes(q)));
+
   el.innerHTML=`
     <div class="card" style="border:1px solid #38bdf8;margin-bottom:8px;">
       <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="color:#7dd3fc;">⚙️ Sistem Ayarları Kısayolları</strong>
+        <strong style="color:#7dd3fc;">⚙️ Hızlı Ayarlar 2.0 (60 Ekran)</strong>
         <button onclick="location.reload()">← Ana Liste</button>
       </div>
-      <div style="font-size:0.76rem;opacity:0.82;margin-top:5px;">Sık kullanılan sistem tercihlerine tek tıkla erişin veya ADB/Termux komutunu kopyalayın.</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-        <button onclick="toggleWakeLockPref()" style="padding:5px 9px;border-radius:7px;font-size:0.75rem;cursor:pointer;">🔆 Ekranı Açık Tut (<span id="wakeLockStatus">${wakeLockRef?"Aktif":"Kapalı"}</span>)</button>
-        <button onclick="requestNotifPref()" style="padding:5px 9px;border-radius:7px;font-size:0.75rem;cursor:pointer;">🔔 Bildirim İzni (<span id="notifPermStatus">${("Notification"in window)?Notification.permission:"Yok"}</span>)</button>
+      <div style="margin-top:8px;">
+        <div style="font-size:0.72rem;color:#34d399;font-weight:700;margin-bottom:4px;">⚡ Hızlı Ayarlar Kutuları (En Fazla 3 Kutu)</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          ${qs3Objs.map(s=>`<a href="intent:#Intent;action=${s.a};end" style="padding:8px 6px;border-radius:10px;background:rgba(16,185,129,0.18);border:1px solid #10b981;color:#6ee7b7;text-decoration:none;text-align:center;font-size:0.74rem;font-weight:700;">${s.t}</a>`).join("")}
+        </div>
+      </div>
+      ${favObjs.length?`<div style="margin-top:9px;">
+        <div style="font-size:0.72rem;color:#fcd34d;font-weight:700;margin-bottom:4px;">★ Favori Ayarlarım (Sıralanabilir)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;">
+          ${favObjs.map(s=>`<div style="padding:8px;border-radius:10px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);">
+            <a href="intent:#Intent;action=${s.a};end" style="color:#fde68a;font-weight:700;font-size:0.8rem;text-decoration:none;display:block;">${s.t} ↗</a>
+            <div style="display:flex;gap:4px;margin-top:5px;">
+              <button onclick="moveSysFav('${s.id}',-1)" style="padding:1px 6px;font-size:0.7rem;">↑</button>
+              <button onclick="moveSysFav('${s.id}',1)" style="padding:1px 6px;font-size:0.7rem;">↓</button>
+              <button onclick="toggleSysFav('${s.id}')" style="padding:1px 6px;font-size:0.7rem;color:#fbbf24;">★</button>
+            </div>
+          </div>`).join("")}
+        </div>
+      </div>`:""}
+      <input id="sysSearchInp" value="${prevQ.replace(/"/g,"&quot;")}" oninput="openSysShortcutsHub()" placeholder="60 ayarda ara (örn: geliştirici, pil, veri, bildirim, bluetooth)..." style="width:100%;padding:8px;margin-top:9px;border-radius:8px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(255,255,255,0.2);"/>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:7px;">
+        ${SYS_CATS.map(c=>`<button onclick="SYS_CAT='${c}';openSysShortcutsHub()" style="padding:3px 8px;border-radius:99px;font-size:0.71rem;cursor:pointer;background:${SYS_CAT===c?"#0284c7":"rgba(255,255,255,0.07)"};color:${SYS_CAT===c?"#fff":"inherit"};border:none;">${c}</button>`).join("")}
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">
-      ${SYS_SHORTCUTS.map(s=>`<div class="card" style="padding:10px;">
-        <strong style="color:#7dd3fc;font-size:0.86rem;">${s.title}</strong>
-        <div style="font-size:0.73rem;opacity:0.8;margin-top:3px;">${s.desc}</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
-          <a href="${s.intent}" style="padding:4px 8px;border-radius:6px;background:rgba(56,189,248,0.2);color:#bae6fd;border:1px solid #38bdf8;text-decoration:none;font-size:0.72rem;font-weight:600;">Aç</a>
-          <button onclick="copySysCmd('${s.adb}')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;cursor:pointer;">Komutu Kopyala</button>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      ${list.map(s=>{const isF=favIds.includes(s.id),isQ=qs3Ids.includes(s.id);return`<div class="card" style="padding:9px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <div><strong style="color:#7dd3fc;font-size:0.83rem;">${s.t}</strong><div style="font-size:0.69rem;opacity:0.72;">${s.cat} • ${s.a}</div></div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <a href="intent:#Intent;action=${s.a};end" style="padding:4px 8px;border-radius:6px;background:rgba(56,189,248,0.2);color:#bae6fd;border:1px solid #38bdf8;text-decoration:none;font-size:0.72rem;font-weight:600;">Aç</a>
+          <button onclick="toggleSysFav('${s.id}')" style="padding:3px 7px;border-radius:6px;font-size:0.72rem;color:${isF?"#fbbf24":"inherit"};">${isF?"★":"☆"}</button>
+          <button onclick="toggleSysQs3('${s.id}')" style="padding:3px 7px;border-radius:6px;font-size:0.71rem;background:${isQ?"rgba(16,185,129,0.25)":"transparent"};color:${isQ?"#34d399":"inherit"};" title="3 Hızlı Kutuya Ekle">⚡</button>
+          <button onclick="copySysCmd('${s.a}')" style="padding:3px 7px;border-radius:6px;font-size:0.71rem;">ADB</button>
         </div>
-      </div>`).join("")}
+      </div>`;}).join("")}
     </div>`;
+  const inp=document.getElementById("sysSearchInp");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
 }
 </script>
 
