@@ -69,7 +69,7 @@
       <button id="booksQuickBtn" onclick="openRivayetBooks()" style="background:rgba(59,130,246,0.16);color:#60a5fa;border:1px solid #60a5fa;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📚 Kitaplar</button>
       <button id="globalSearchBtn" onclick="openGlobalCrossSearch()" style="background:rgba(251,191,36,0.16);color:#fbbf24;border:1px solid #fbbf24;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🔍 10 Eserde Ara</button>
       <button id="foldersQuickBtn" onclick="openStudyFoldersModal()" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid #34d399;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">📁 Klasörler</button>
-      <button id="aiAdvisorQuickBtn" onclick="openIslamicAiAdvisor()" style="background:rgba(168,85,247,0.18);color:#d8b4fe;border:1px solid #a855f7;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤖 İslami AI Danışman</button><button id="hijriQuickBtn" onclick="openHijriCalendar()" style="background:rgba(251,191,36,0.18);color:#fcd34d;border:1px solid #f59e0b;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🌙 Hicrî Takvim</button>
+      <button id="aiAdvisorQuickBtn" onclick="openIslamicAiAdvisor()" style="background:rgba(168,85,247,0.18);color:#d8b4fe;border:1px solid #a855f7;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🤖 İslami AI Danışman</button><button id="hijriQuickBtn" onclick="openHijriCalendar()" style="background:rgba(251,191,36,0.18);color:#fcd34d;border:1px solid #f59e0b;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🌙 Hicrî Takvim</button><button id="prayerQuickBtn" onclick="openPrayerQiblaHub('today')" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid #10b981;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">🕌 Vakitler & Kıble</button>
       </div>
     </div>
     <div class="progress-wrap" title="Okuma İlerlemesi"><div class="progress-bar" id="progressBar"></div></div>
@@ -1613,6 +1613,230 @@ function openHijriCalendar(selY){
   el.innerHTML=`<div class="card" style="border:1px solid rgba(251,191,36,0.5);margin-bottom:12px;"><div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span style="color:#fbbf24;font-weight:700;">🌙 Hicrî Takvim & Mübarek Günler</span><button onclick="location.reload()" style="background:rgba(255,255,255,0.1);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:5px 10px;border-radius:8px;cursor:pointer;">← Ana Liste</button></div><div style="margin-top:10px;padding:12px;border-radius:10px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;"><div><div style="font-size:0.72rem;opacity:0.8;">BUGÜNÜN HİCRÎ TARİHİ</div><div style="font-size:1.12rem;font-weight:800;color:#fcd34d;">${th.day} ${th.monthName} ${th.year}</div><div style="font-size:0.78rem;opacity:0.85;">${fmtTr(td)}</div></div>${nup?`<div style="padding:8px 12px;border-radius:8px;background:rgba(0,0,0,0.28);"><div style="font-size:0.7rem;color:#34d399;font-weight:700;">⏳ YAKLAŞAN MÜBAREK GÜN</div><div style="font-weight:700;font-size:0.88rem;">${nup.icon} ${nup.title}</div><div style="font-size:0.75rem;">${nup.diffDays===0?"Bugün!":nup.diffDays+" gün kaldı"} (${nup.gregorianStr})</div></div>`:""}</div><div style="margin-top:10px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.04);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div style="font-size:0.82rem;font-weight:700;">🔔 Dini Gün Bildirimleri</div><div style="display:flex;gap:6px;"><select onchange="updateHijriLeadDays(this.value)" style="padding:4px 8px;border-radius:6px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(255,255,255,0.2);font-size:0.75rem;"><option value="0" ${pr.leadDays===0?"selected":""}>Aynı Gün</option><option value="1" ${pr.leadDays===1?"selected":""}>1 Gün Önce</option><option value="3" ${pr.leadDays===3?"selected":""}>3 Gün Önce</option><option value="7" ${pr.leadDays===7?"selected":""}>7 Gün Önce</option></select><button onclick="toggleHijriNotifications()" style="padding:4px 10px;border-radius:6px;border:none;font-weight:700;font-size:0.75rem;cursor:pointer;background:${pr.enabled?"#10b981":"rgba(255,255,255,0.15)"};color:${pr.enabled?"#052e16":"inherit"};">${pr.enabled?"✓ Açık":"Kapalı"}</button><button onclick="sendTestHijriNotification()" style="padding:4px 8px;border-radius:6px;background:rgba(96,165,250,0.2);color:#93c5fd;border:1px solid rgba(96,165,250,0.4);font-size:0.75rem;cursor:pointer;">Test Et</button></div></div></div><div class="card" style="margin-bottom:12px;"><div style="font-weight:700;font-size:0.9rem;color:#60a5fa;margin-bottom:8px;">🔄 Hicrî ↔ Miladi Tarih Dönüştürücü</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;"><div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.04);"><div style="font-size:0.76rem;font-weight:700;margin-bottom:6px;">Miladi → Hicrî</div><div style="display:flex;gap:6px;"><input id="g2hDateInput" type="date" value="${iso}" onchange="convertG2HUI()" style="flex:1;padding:6px;border-radius:6px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.2);"/><button onclick="convertG2HUI()" style="background:#3b82f6;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Çevir</button></div><div id="g2hResult" style="margin-top:6px;font-size:0.82rem;color:#fcd34d;">🌙 <strong>${th.day} ${th.monthName} ${th.year}</strong></div></div><div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.04);"><div style="font-size:0.76rem;font-weight:700;margin-bottom:6px;">Hicrî → Miladi</div><div style="display:flex;gap:4px;"><input id="h2gDay" type="number" min="1" max="30" value="${th.day}" style="width:46px;padding:6px;border-radius:6px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.2);"/><select id="h2gMonth" style="flex:1;padding:6px;border-radius:6px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.2);">${HIJRI_MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===th.month?"selected":""}>${m}</option>`).join("")}</select><input id="h2gYear" type="number" min="1" max="2000" value="${th.year}" style="width:66px;padding:6px;border-radius:6px;background:rgba(0,0,0,0.3);color:inherit;border:1px solid rgba(255,255,255,0.2);"/><button onclick="convertH2GUI()" style="background:#10b981;color:#052e16;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;">Çevir</button></div><div id="h2gResult" style="margin-top:6px;font-size:0.82rem;color:#34d399;">📅 <strong>${fmtTr(td)}</strong></div></div></div></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><span style="font-weight:700;font-size:0.92rem;color:#fbbf24;">🗓️ ${ay} Hicrî Yılı Kandiller ve Bayramlar</span><div style="display:flex;gap:4px;"><button onclick="openHijriCalendar(${ay-1})" style="padding:4px 8px;border-radius:6px;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.18);cursor:pointer;">← ${ay-1}</button><button onclick="openHijriCalendar(${th.year})" style="padding:4px 8px;border-radius:6px;background:rgba(251,191,36,0.2);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);cursor:pointer;">Bu Yıl</button><button onclick="openHijriCalendar(${ay+1})" style="padding:4px 8px;border-radius:6px;background:rgba(255,255,255,0.08);color:inherit;border:1px solid rgba(255,255,255,0.18);cursor:pointer;">${ay+1} →</button></div></div><div style="display:flex;flex-direction:column;gap:8px;">${evs.map(ev=>`<div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>${ev.icon} ${ev.title}</strong><span style="font-size:0.72rem;font-weight:700;color:${ev.diffDays===0?"#fbbf24":(ev.diffDays>0?"#34d399":"#94a3b8")};">${ev.diffDays===0?"BUGÜN":(ev.diffDays>0?ev.diffDays+" gün kaldı":"Geçti")}</span></div><div style="font-size:0.78rem;color:#cbd5e1;margin-top:4px;">🌙 <strong>${ev.hijriStr}</strong> • 📅 ${ev.gregorianStr}</div><div style="font-size:0.75rem;opacity:0.78;margin-top:2px;">${ev.desc}</div></div>`).join("")}</div></div>`;
 }
 window.addEventListener("DOMContentLoaded",()=>{const p=getHijriPrefs();if(!p.enabled)return;const td=new Date(),tk=td.toISOString().slice(0,10);if(p.lastNotified===tk)return;const hn=gregorianToHijri(td),hit=[...getIslamicSpecialDays(hn.year),...getIslamicSpecialDays(hn.year+1)].find(e=>e.diffDays>=0&&e.diffDays<=p.leadDays);if(hit){p.lastNotified=tk;saveHijriPrefs(p);if("Notification"in window&&Notification.permission==="granted")new Notification("🌙 Dini Gün Hatırlatması",{body:hit.title+" ("+hit.hijriStr+")"});}});
+</script>
+<script id="prayerQiblaScript">
+const CITIES_DB=[
+  {n:"İstanbul",lat:41.0082,lon:28.9784,tz:3},{n:"Ankara",lat:39.9334,lon:32.8597,tz:3},
+  {n:"İzmir",lat:38.4237,lon:27.1428,tz:3},{n:"Bursa",lat:40.1885,lon:29.0610,tz:3},
+  {n:"Konya",lat:37.8746,lon:32.4932,tz:3},{n:"Antalya",lat:36.8969,lon:30.7133,tz:3},
+  {n:"Mekke-i Mükerreme",lat:21.4225,lon:39.8262,tz:3},{n:"Medine-i Münevvere",lat:24.4672,lon:39.6112,tz:3},
+  {n:"Kudüs",lat:31.7683,lon:35.2137,tz:2},{n:"Lahti (Finlandiya)",lat:60.9827,lon:25.6612,tz:2}
+];
+const D2R=Math.PI/180,R2D=180/Math.PI;
+function getPrayerLoc(){try{return JSON.parse(localStorage.getItem("rs_prayer_loc")||'{"n":"İstanbul","lat":41.0082,"lon":28.9784,"tz":3}');}catch(e){return CITIES_DB[0];}}
+function savePrayerLoc(o){localStorage.setItem("rs_prayer_loc",JSON.stringify(o));}
+function getPrayerPrefs(){try{return JSON.parse(localStorage.getItem("rs_prayer_prefs")||'{"notif":true,"preMin":15,"lastTag":""}');}catch(e){return{notif:true,preMin:15,lastTag:""};}}
+function savePrayerPrefs(p){localStorage.setItem("rs_prayer_prefs",JSON.stringify(p));}
+function getKazaData(){try{return JSON.parse(localStorage.getItem("rs_kaza_tracker")||'{"sabah":0,"ogle":0,"ikindi":0,"aksam":0,"yatsi":0,"vitir":0,"dailyGoal":5}');}catch(e){return{sabah:0,ogle:0,ikindi:0,aksam:0,yatsi:0,vitir:0,dailyGoal:5};}}
+function saveKazaData(k){localStorage.setItem("rs_kaza_tracker",JSON.stringify(k));}
+
+// Astronomik Güneş Pozisyonu & Diyanet Uyumlu Vakit Hesabı
+function calcPrayerTimes(dateObj,lat,lon,tz){
+  const y=dateObj.getFullYear(),m=dateObj.getMonth()+1,d=dateObj.getDate();
+  let yy=y,mm=m;if(mm<=2){yy-=1;mm+=12;}
+  const A=Math.floor(yy/100),B=2-A+Math.floor(A/4);
+  const jd=Math.floor(365.25*(yy+4716))+Math.floor(30.6001*(mm+1))+d+B-1524.5-lon/360;
+  const D=jd-2451545.0;
+  const g=(357.529+0.98560028*D)%360;
+  const q=(280.459+0.98564736*D)%360;
+  const L=(q+1.915*Math.sin(g*D2R)+0.020*Math.sin(2*g*D2R))%360;
+  const e=23.439-0.00000036*D;
+  const decl=Math.asin(Math.sin(e*D2R)*Math.sin(L*D2R))*R2D;
+  let RA=Math.atan2(Math.cos(e*D2R)*Math.sin(L*D2R),Math.cos(L*D2R))*R2D/15;
+  RA=(RA+24)%24;
+  const eqT=q/15-RA;
+  const eqMin=(eqT>12?eqT-24:(eqT<-12?eqT+24:eqT));
+  const noon=12+tz-lon/15-eqMin;
+
+  function hourAngle(angle){
+    const cosH=(Math.sin(angle*D2R)-Math.sin(lat*D2R)*Math.sin(decl*D2R))/(Math.cos(lat*D2R)*Math.cos(decl*D2R));
+    if(cosH>1)return 0;if(cosH<-1)return 7.5;
+    return Math.acos(cosH)*R2D/15;
+  }
+  const tSun=hourAngle(-0.833);
+  const tFajr=hourAngle(-18.0);
+  const tIsha=hourAngle(-17.0);
+  const asrAlt=Math.atan(1/(1+Math.tan(Math.abs(lat-decl)*D2R)))*R2D;
+  const tAsr=hourAngle(asrAlt);
+
+  const imsak=noon-tFajr,gunes=noon-tSun,ogle=noon+0.08,ikindi=noon+tAsr,aksam=noon+tSun+0.05,yatsi=noon+tIsha;
+  return{imsak,gunes,ogle,ikindi,aksam,yatsi};
+}
+
+function fmtHM(decH){
+  let h=((decH%24)+24)%24;
+  let hh=Math.floor(h),mm=Math.round((h-hh)*60);
+  if(mm===60){mm=0;hh=(hh+1)%24;}
+  return String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
+}
+
+function calcQiblaInfo(lat,lon){
+  const kLat=21.4225*D2R,kLon=39.8262*D2R,uLat=lat*D2R,uLon=lon*D2R,dLon=kLon-uLon;
+  const y=Math.sin(dLon)*Math.cos(kLat);
+  const x=Math.cos(uLat)*Math.sin(kLat)-Math.sin(uLat)*Math.cos(kLat)*Math.cos(dLon);
+  const brng=(Math.atan2(y,x)*R2D+360)%360;
+  const R=6371,dLat=kLat-uLat;
+  const a=Math.sin(dLat/2)**2+Math.cos(uLat)*Math.cos(kLat)*Math.sin(dLon/2)**2;
+  const dist=Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
+  return{deg:Math.round(brng*10)/10,dist};
+}
+
+let PRAYER_TIMER=null,PRAYER_TAB="today",DEVICE_HEADING=0;
+window.addEventListener("deviceorientation",ev=>{if(typeof ev.alpha==="number"){DEVICE_HEADING=Math.round(360-ev.alpha);const needle=document.getElementById("qiblaNeedle");if(needle){const qDeg=parseFloat(needle.dataset.qdeg||"0");needle.style.transform="rotate("+(qDeg-DEVICE_HEADING)+"deg)";}}});
+
+function detectGpsLocation(){
+  if(!navigator.geolocation){alert("Cihaz konum servisi desteklenmiyor.");return;}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=Math.round(pos.coords.latitude*10000)/10000,lon=Math.round(pos.coords.longitude*10000)/10000;
+    const tz=-Math.round(new Date().getTimezoneOffset()/60);
+    savePrayerLoc({n:"GPS Konumu ("+lat+", "+lon+")",lat,lon,tz});
+    openPrayerQiblaHub("today");
+  },()=>alert("Konum izni alınamadı. Listeden şehir seçebilirsiniz."));
+}
+
+function selectPresetCity(idx){
+  const c=CITIES_DB[parseInt(idx,10)];
+  if(c){savePrayerLoc(c);openPrayerQiblaHub(PRAYER_TAB);}
+}
+
+function adjustKaza(key,delta){
+  const k=getKazaData();
+  k[key]=Math.max(0,(k[key]||0)+delta);
+  saveKazaData(k);
+  openPrayerQiblaHub("kaza");
+}
+
+function setKazaGoal(val){
+  const k=getKazaData();
+  k.dailyGoal=Math.max(1,parseInt(val,10)||5);
+  saveKazaData(k);
+  openPrayerQiblaHub("kaza");
+}
+
+async function togglePrayerNotif(){
+  const p=getPrayerPrefs();
+  if(!p.notif&&"Notification"in window&&Notification.permission==="default"){try{await Notification.requestPermission();}catch(e){}}
+  p.notif=!p.notif;savePrayerPrefs(p);openPrayerQiblaHub(PRAYER_TAB);
+}
+
+function testPrayerNotif(){
+  const loc=getPrayerLoc(),pt=calcPrayerTimes(new Date(),loc.lat,loc.lon,loc.tz);
+  const msg="🕌 "+loc.n+" için sonraki vakitler — Öğle: "+fmtHM(pt.ogle)+" • İkindi: "+fmtHM(pt.ikindi)+" • Akşam: "+fmtHM(pt.aksam);
+  if("Notification"in window&&Notification.permission==="granted")new Notification("Namaz Vakti Hatırlatması",{body:msg});
+  alert("🔔 Namaz Vakti Bildirimi:\n\n"+msg);
+}
+
+function startCountdownLoop(){
+  if(PRAYER_TIMER)clearInterval(PRAYER_TIMER);
+  const tick=()=>{
+    const cdEl=document.getElementById("prayerCountdownVal"),nxEl=document.getElementById("nextPrayerName");
+    if(!cdEl||!nxEl)return;
+    const now=new Date(),loc=getPrayerLoc(),pt=calcPrayerTimes(now,loc.lat,loc.lon,loc.tz);
+    const seq=[["İmsak",pt.imsak],["Güneş",pt.gunes],["Öğle",pt.ogle],["İkindi",pt.ikindi],["Akşam",pt.aksam],["Yatsı",pt.yatsi]];
+    const curH=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+    let target=seq.find(x=>x[1]>curH),add24=false;
+    if(!target){target=seq[0];add24=true;}
+    let diffSec=Math.max(0,Math.round(((target[1]+(add24?24:0))-curH)*3600));
+    const hh=String(Math.floor(diffSec/3600)).padStart(2,"0"),mm=String(Math.floor((diffSec%3600)/60)).padStart(2,"0"),ss=String(diffSec%60).padStart(2,"0");
+    nxEl.textContent=target[0]+" ("+fmtHM(target[1])+")";
+    cdEl.textContent=hh+":"+mm+":"+ss;
+  };
+  tick();
+  PRAYER_TIMER=setInterval(tick,1000);
+}
+
+function openPrayerQiblaHub(tab){
+  PRAYER_TAB=tab||"today";
+  const el=document.getElementById("hadisList")||document.querySelector("main")||document.body;
+  const loc=getPrayerLoc(),now=new Date(),pt=calcPrayerTimes(now,loc.lat,loc.lon,loc.tz),qb=calcQiblaInfo(loc.lat,loc.lon),prefs=getPrayerPrefs();
+  const rows=[["🌙 İmsak",pt.imsak],["🌅 Güneş",pt.gunes],["☀️ Öğle",pt.ogle],["🌤️ İkindi",pt.ikindi],["🌇 Akşam",pt.aksam],["🌌 Yatsı",pt.yatsi]];
+
+  let tabBody="";
+  if(PRAYER_TAB==="today"){
+    tabBody=`
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px;">
+        ${rows.map(([lbl,val])=>`<div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);text-align:center;"><div style="font-size:0.78rem;opacity:0.8;">${lbl}</div><div style="font-size:1.15rem;font-weight:800;color:#34d399;margin-top:3px;">${fmtHM(val)}</div></div>`).join("")}
+      </div>
+      <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.3);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-weight:700;color:#93c5fd;font-size:0.92rem;">🧭 Kıble Yönü & Kâbe Mesafesi</div>
+          <div style="font-size:0.82rem;margin-top:4px;">Kuzeyden Saat Yönünde: <strong style="color:#fbbf24;">${qb.deg}°</strong></div>
+          <div style="font-size:0.8rem;opacity:0.85;">Mekke-i Mükerreme'ye Kuş Uçuşu: <strong>${qb.dist} km</strong></div>
+          <div style="font-size:0.72rem;opacity:0.7;margin-top:4px;">Telefonu yatay tuttuğunuzda pusula ibresi canlı döner.</div>
+        </div>
+        <div style="width:84px;height:84px;border-radius:50%;border:2px solid #fbbf24;position:relative;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);">
+          <span style="position:absolute;top:3px;font-size:0.62rem;color:#94a3b8;font-weight:700;">K</span>
+          <div id="qiblaNeedle" data-qdeg="${qb.deg}" style="width:4px;height:62px;transform:rotate(${qb.deg}deg);transition:transform 0.2s linear;display:flex;flex-direction:column;align-items:center;">
+            <div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:14px solid #10b981;"></div>
+            <div style="width:3px;height:20px;background:#10b981;"></div>
+          </div>
+          <span style="position:absolute;font-size:0.8rem;">🕋</span>
+        </div>
+      </div>`;
+  }else if(PRAYER_TAB==="month"){
+    const y=now.getFullYear(),m=now.getMonth(),daysInM=new Date(y,m+1,0).getDate();
+    let trs="";
+    for(let d=1;d<=daysInM;d++){
+      const dt=new Date(y,m,d),p=calcPrayerTimes(dt,loc.lat,loc.lon,loc.tz),isTd=d===now.getDate();
+      trs+=`<tr style="background:${isTd?"rgba(16,185,129,0.2)":"transparent"};font-weight:${isTd?"700":"400"};border-bottom:1px solid rgba(255,255,255,0.06);">
+        <td style="padding:5px;">${d}.${m+1}</td><td>${fmtHM(p.imsak)}</td><td>${fmtHM(p.gunes)}</td><td>${fmtHM(p.ogle)}</td><td>${fmtHM(p.ikindi)}</td><td>${fmtHM(p.aksam)}</td><td>${fmtHM(p.yatsi)}</td>
+      </tr>`;
+    }
+    tabBody=`<div style="margin-top:10px;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.76rem;text-align:center;">
+      <thead><tr style="color:#fbbf24;border-bottom:1px solid rgba(251,191,36,0.3);"><th style="padding:6px;">Gün</th><th>İmsak</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>Akşam</th><th>Yatsı</th></tr></thead>
+      <tbody>${trs}</tbody></table></div>`;
+  }else if(PRAYER_TAB==="kaza"){
+    const kd=getKazaData(),vakitler=[["sabah","Sabah"],["ogle","Öğle"],["ikindi","İkindi"],["aksam","Akşam"],["yatsi","Yatsı"],["vitir","Vitir"]];
+    const total=vakitler.reduce((s,[k])=>s+(kd[k]||0),0);
+    const estDays=Math.ceil(total/Math.max(1,kd.dailyGoal||5));
+    tabBody=`<div style="margin-top:10px;">
+      <div style="padding:10px;border-radius:8px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div><div style="font-size:0.76rem;opacity:0.85;">TOPLAM KAZA NAMAZI BORCU</div><div style="font-size:1.15rem;font-weight:800;color:#fcd34d;">${total} Vakit (${Math.round(total/6)} Günlük)</div></div>
+        <div style="font-size:0.78rem;">Günlük Hedef: <input type="number" min="1" max="50" value="${kd.dailyGoal||5}" onchange="setKazaGoal(this.value)" style="width:48px;padding:4px;border-radius:5px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(255,255,255,0.2);"/> vakit<br/><span style="color:#34d399;">Tahmini Tamamlanma: <strong>${total===0?"Borç Yok":estDays+" gün"}</strong></span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px;">
+        ${vakitler.map(([key,lbl])=>`<div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-size:0.8rem;font-weight:700;">${lbl}</div><div style="font-size:1rem;font-weight:800;color:#60a5fa;">${kd[key]||0}</div></div>
+          <div style="display:flex;gap:4px;">
+            <button onclick="adjustKaza('${key}',-1)" style="width:28px;height:28px;border-radius:6px;background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #10b981;font-weight:800;cursor:pointer;">-1</button>
+            <button onclick="adjustKaza('${key}',1)" style="width:28px;height:28px;border-radius:6px;background:rgba(248,113,113,0.2);color:#f87171;border:1px solid #f87171;font-weight:800;cursor:pointer;">+1</button>
+          </div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML=`
+    <div class="card" style="border:1px solid rgba(16,185,129,0.5);margin-bottom:12px;">
+      <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="color:#34d399;font-weight:700;font-size:1.05rem;">🕌 Namaz Vakitleri, Kıble & Kaza Takibi</span>
+        <button onclick="location.reload()" style="background:rgba(255,255,255,0.1);color:inherit;border:1px solid rgba(255,255,255,0.2);padding:5px 10px;border-radius:8px;cursor:pointer;">← Ana Liste</button>
+      </div>
+
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <select onchange="selectPresetCity(this.value)" style="flex:1;min-width:160px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.35);color:inherit;border:1px solid rgba(255,255,255,0.2);font-size:0.8rem;">
+          ${CITIES_DB.map((c,i)=>`<option value="${i}" ${c.n===loc.n?"selected":""}>📍 ${c.n}</option>`).join("")}
+          ${!CITIES_DB.some(c=>c.n===loc.n)?`<option selected>📍 ${loc.n}</option>`:""}
+        </select>
+        <button onclick="detectGpsLocation()" style="background:rgba(96,165,250,0.2);color:#93c5fd;border:1px solid rgba(96,165,250,0.4);padding:6px 10px;border-radius:7px;font-size:0.78rem;cursor:pointer;">📡 GPS Konumum</button>
+        <button onclick="togglePrayerNotif()" style="background:${prefs.notif?"#10b981":"rgba(255,255,255,0.12)"};color:${prefs.notif?"#052e16":"inherit"};border:none;padding:6px 10px;border-radius:7px;font-size:0.78rem;font-weight:700;cursor:pointer;">${prefs.notif?"🔔 Ezan Bildirimi Açık":"🔕 Bildirim Kapalı"}</button>
+        <button onclick="testPrayerNotif()" style="background:rgba(251,191,36,0.18);color:#fcd34d;border:1px solid rgba(251,191,36,0.4);padding:6px 9px;border-radius:7px;font-size:0.76rem;cursor:pointer;">Test</button>
+      </div>
+
+      <div style="margin-top:10px;padding:10px 12px;border-radius:9px;background:linear-gradient(135deg,rgba(16,185,129,0.18),rgba(59,130,246,0.14));border:1px solid rgba(16,185,129,0.35);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div><div style="font-size:0.72rem;opacity:0.8;">SONRAKİ NAMAZ VAKTİ</div><div id="nextPrayerName" style="font-weight:800;font-size:0.98rem;color:#fcd34d;">Hesaplanıyor...</div></div>
+        <div style="text-align:right;"><div style="font-size:0.7rem;opacity:0.8;">KALAN SÜRE</div><div id="prayerCountdownVal" style="font-family:monospace;font-size:1.3rem;font-weight:800;color:#34d399;">--:--:--</div></div>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-top:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;">
+        <button onclick="openPrayerQiblaHub('today')" style="padding:5px 10px;border-radius:7px;border:none;font-weight:700;font-size:0.78rem;cursor:pointer;background:${PRAYER_TAB==="today"?"#10b981":"rgba(255,255,255,0.08)"};color:${PRAYER_TAB==="today"?"#052e16":"inherit"};">🕌 Vakitler & Kıble</button>
+        <button onclick="openPrayerQiblaHub('month')" style="padding:5px 10px;border-radius:7px;border:none;font-weight:700;font-size:0.78rem;cursor:pointer;background:${PRAYER_TAB==="month"?"#3b82f6":"rgba(255,255,255,0.08)"};color:${PRAYER_TAB==="month"?"#fff":"inherit"};">📅 Aylık Takvim</button>
+        <button onclick="openPrayerQiblaHub('kaza')" style="padding:5px 10px;border-radius:7px;border:none;font-weight:700;font-size:0.78rem;cursor:pointer;background:${PRAYER_TAB==="kaza"?"#f59e0b":"rgba(255,255,255,0.08)"};color:${PRAYER_TAB==="kaza"?"#1c1917":"inherit"};">📿 Kaza Takip</button>
+      </div>
+      ${tabBody}
+    </div>`;
+  startCountdownLoop();
+}
 </script>
 </body>
 </html>
