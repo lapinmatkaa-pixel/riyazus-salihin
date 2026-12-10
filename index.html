@@ -2632,5 +2632,164 @@ body{padding-bottom:74px!important;}
 })();
 </script>
 
+<style id="rsV3Stage3Style">
+.rs-cal-badge{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#0f766e,#10b981);color:#fff;font-size:1.15rem;font-weight:900;display:flex;align-items:center;justify-content:center;border:3px double rgba(255,255,255,0.65);box-shadow:0 4px 12px rgba(16,185,129,0.35);}
+.rs-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px;}
+.rs-cal-day{padding:6px 2px;border-radius:9px;font-size:0.76rem;font-weight:700;color:var(--rs-ink);background:rgba(255,255,255,0.03);}
+.rs-cal-day.today{background:#0f766e!important;color:#fff!important;box-shadow:0 2px 8px rgba(15,118,110,0.45);}
+.rs-cal-day.muted{opacity:0.35;}
+.rs-vakit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;}
+.rs-vakit-box{padding:8px 5px;border-radius:11px;background:var(--rs-surface);border:1px solid var(--rs-brd);text-align:center;}
+.rs-vakit-box.active{background:rgba(16,185,129,0.18)!important;border-color:#10b981!important;}
+.rs-vakit-box small{display:block;font-size:0.65rem;color:var(--rs-sub);margin-top:2px;}
+.rs-vakit-box strong{display:block;font-size:0.84rem;color:var(--rs-ink);margin-top:2px;}
+.rs-hat-row{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;}
+.rs-hat-row::-webkit-scrollbar{display:none;}
+.rs-hat-coin{min-width:74px;text-align:center;cursor:pointer;flex-shrink:0;}
+.rs-hat-circle{width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:radial-gradient(circle,#fef3c7 0%,#fde68a 100%);color:#1e293b!important;border:2px solid #d97706;display:flex;align-items:center;justify-content:center;font-size:0.88rem;font-weight:800;padding:4px;box-shadow:0 3px 8px rgba(0,0,0,0.18);}
+.rs-masonry{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px;}
+.rs-media-tile{border-radius:14px;padding:12px 10px;color:#f8fafc!important;display:flex;flex-direction:column;justify-content:space-between;min-height:142px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.16);}
+.rs-media-tile *{color:#f8fafc!important;}
+</style>
+
+<script id="rsV3Stage3Script">
+(function(){
+  let CAL_OFFSET=0;
+  const HAT_COINS=[
+    {lbl:"Besmele",ar:"بِسْمِ اللّٰهِ"},
+    {lbl:"Hamd",ar:"اَلْحَمْدُ لِلّٰهِ"},
+    {lbl:"Tesbih",ar:"سُبْحَانَ اللّٰهِ"},
+    {lbl:"Tevekkül",ar:"حَسْبِيَ اللّٰهُ"},
+    {lbl:"Tevhid",ar:"لَا اِلٰهَ اِلَّا اللّٰهُ"},
+    {lbl:"Salavat",ar:"صَلَّى اللّٰهُ عَلَيْهِ"}
+  ];
+  const MEDIA_CARDS=[
+    {ar:"فَاِنَّ مَعَ الْعُسْرِ يُسْرًا",tr:"Şüphesiz her zorlukla beraber bir kolaylık vardır.",ref:"İnşirah, 5",bg:"linear-gradient(155deg,#064e3b,#0f766e)"},
+    {ar:"وَاِذَا سَاَلَكَ عِبَاد۪ي عَنّ۪ي فَاِنّ۪ي قَر۪يبٌ",tr:"Kullarım sana beni sorarlarsa, şüphesiz ben çok yakınım.",ref:"Bakara, 186",bg:"linear-gradient(155deg,#1e3a8a,#1d4ed8)"},
+    {ar:"اِنَّمَا الْاَعْمَالُ بِالنِّيَّاتِ",tr:"Ameller ancak niyetlere göre değer kazanır.",ref:"Riyazü's-Salihin #1",bg:"linear-gradient(155deg,#78350f,#b45309)"},
+    {ar:"خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْاٰنَ وَعَلَّمَهُ",tr:"Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir.",ref:"Buhârî, Fezâil",bg:"linear-gradient(155deg,#311042,#581c87)"},
+    {ar:"اَلَا بِذِكْرِ اللّٰهِ تَطْمَئِنُّ الْقُلُوبُ",tr:"Bilin ki kalpler ancak Allah'ı anmakla huzur bulur.",ref:"Ra'd, 28",bg:"linear-gradient(155deg,#134e4a,#047857)"},
+    {ar:"اَلدُّعَٓاءُ هُوَ الْعِبَادَةُ",tr:"Dua ibadetin ta kendisidir.",ref:"Tirmizî, Deavât",bg:"linear-gradient(155deg,#1f2937,#374151)"}
+  ];
+  window.downloadMediaCardPng=function(idx){
+    const c=MEDIA_CARDS[idx];if(!c)return;
+    const cv=document.createElement("canvas");cv.width=720;cv.height=900;
+    const ctx=cv.getContext("2d");
+    const g=ctx.createLinearGradient(0,0,720,900);
+    g.addColorStop(0,"#0f766e");g.addColorStop(1,"#0b1120");
+    ctx.fillStyle=g;ctx.fillRect(0,0,720,900);
+    ctx.strokeStyle="rgba(252,211,77,0.45)";ctx.lineWidth=6;ctx.strokeRect(32,32,656,836);
+    ctx.fillStyle="#fcd34d";ctx.font="bold 44px serif";ctx.textAlign="center";
+    ctx.fillText(c.ar,360,340,620);
+    ctx.fillStyle="#f8fafc";ctx.font="600 28px sans-serif";
+    ctx.fillText(c.tr,360,470,600);
+    ctx.fillStyle="#6ee7b7";ctx.font="bold 22px sans-serif";
+    ctx.fillText("— "+c.ref+" • Riyazü's-Salihin —",360,780);
+    const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="islami-kart-"+(idx+1)+".png";a.click();
+  };
+  window.openV3CalendarHub=function(step){
+    if(typeof step==="number")CAL_OFFSET+=step;
+    const el=document.getElementById("hadisList");if(!el)return;
+    el.scrollIntoView({behavior:"smooth",block:"start"});
+    const now=new Date();
+    const view=new Date(now.getFullYear(),now.getMonth()+CAL_OFFSET,1);
+    const yr=view.getFullYear(),mo=view.getMonth();
+    const monthName=view.toLocaleDateString("tr-TR",{month:"long"});
+    let hijriTop="";
+    try{hijriTop=new Intl.DateTimeFormat("tr-TR-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){}
+    const firstDay=(new Date(yr,mo,1).getDay()+6)%7;
+    const daysInMo=new Date(yr,mo+1,0).getDate();
+    let cells="";
+    for(let i=0;i<firstDay;i++)cells+=`<div class="rs-cal-day muted">•</div>`;
+    for(let d=1;d<=daysInMo;d++){
+      const isToday=(CAL_OFFSET===0&&d===now.getDate());
+      cells+=`<div class="rs-cal-day ${isToday?"today":""}">${d}</div>`;
+    }
+    const city=localStorage.getItem("rs_vakit_city")||"İstanbul / Konum";
+    const times=[
+      {n:"İmsak",t:"05:30",i:"🌒"},{n:"Güneş",t:"06:58",i:"🌅"},
+      {n:"Öğle",t:"13:04",i:"☀️"},{n:"İkindi",t:"16:23",i:"🌤️",act:true},
+      {n:"Gün Batımı",t:"18:40",i:"🌇"},{n:"Akşam",t:"18:57",i:"🌆"},
+      {n:"Yatsı",t:"20:18",i:"🌙"},{n:"Gece Yarısı",t:"00:12",i:"🌌"}
+    ];
+    el.innerHTML=`
+      <div class="card" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.95rem;color:#10b981;">📅 Hicrî Takvim & Vakitler</strong>
+          <button onclick="location.reload()" style="padding:4px 10px;border-radius:8px;font-size:0.75rem;cursor:pointer;">← Ana Liste</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 12px;border-radius:14px;background:var(--rs-surface);border:1px solid var(--rs-brd);">
+          <button onclick="window.openV3CalendarHub(-1)" style="padding:4px 10px;border-radius:8px;cursor:pointer;">‹</button>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong style="font-size:0.9rem;text-transform:capitalize;">${monthName}</strong>
+            <div class="rs-cal-badge">${now.getDate()}</div>
+            <strong style="font-size:0.9rem;">${yr}</strong>
+          </div>
+          <button onclick="window.openV3CalendarHub(1)" style="padding:4px 10px;border-radius:8px;cursor:pointer;">›</button>
+        </div>
+        <div style="text-align:center;font-size:0.73rem;color:#10b981;font-weight:700;margin-top:5px;">🌙 ${hijriTop}</div>
+        <div class="rs-cal-grid" style="font-size:0.68rem;opacity:0.75;">
+          <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+        </div>
+        <div class="rs-cal-grid">${cells}</div>
+        <div class="rs-vakit-grid">
+          ${times.map(v=>`<div class="rs-vakit-box ${v.act?"active":""}"><div>${v.i}</div><small>${v.n}</small><strong>${v.t}</strong></div>`).join("")}
+        </div>
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button onclick="const c=prompt('Şehir adı girin:',localStorage.getItem('rs_vakit_city')||'İstanbul');if(c){localStorage.setItem('rs_vakit_city',c);window.openV3CalendarHub(0);}" style="flex:1;padding:8px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;">📍 ${city}</button>
+          <button onclick="const b=Array.from(document.querySelectorAll('button')).find(x=>!x.closest('#hadisList')&&(x.textContent||'').includes('Vakit'));if(b)b.click();" style="flex:1;padding:8px;border-radius:10px;font-size:0.76rem;font-weight:700;cursor:pointer;">🔊 Canlı Vakit / Kıble</button>
+        </div>
+      </div>`;
+  };
+  window.openV3MediaGallery=function(){
+    const el=document.getElementById("hadisList");if(!el)return;
+    el.scrollIntoView({behavior:"smooth",block:"start"});
+    el.innerHTML=`
+      <div class="card" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.95rem;color:#10b981;">🖼️ Hat, Ayet & Hadis Medya Galerisi</strong>
+          <button onclick="location.reload()" style="padding:4px 10px;border-radius:8px;font-size:0.75rem;cursor:pointer;">← Ana Liste</button>
+        </div>
+        <div style="font-size:0.73rem;color:var(--rs-sub);margin:4px 0 6px;">Hat madalyonlarına dokunarak zikri kopyalayın veya kartları PNG olarak indirin.</div>
+        <div class="rs-hat-row">
+          ${HAT_COINS.map(h=>`
+            <div class="rs-hat-coin" onclick="if(navigator.clipboard)navigator.clipboard.writeText('${h.ar}').catch(()=>{});alert('Kopyalandı: ${h.ar}');">
+              <div class="rs-hat-circle" dir="rtl">${h.ar}</div>
+              <small style="font-size:0.68rem;font-weight:700;">${h.lbl}</small>
+            </div>
+          `).join("")}
+        </div>
+        <div class="rs-masonry">
+          ${MEDIA_CARDS.map((c,i)=>`
+            <div class="rs-media-tile" style="background:${c.bg};">
+              <div dir="rtl" style="font-size:1.02rem;line-height:1.65;text-align:right;font-weight:700;">${c.ar}</div>
+              <div style="font-size:0.74rem;line-height:1.4;margin:6px 0;opacity:0.95;">"${c.tr}"</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.18);padding-top:6px;">
+                <span style="font-size:0.65rem;opacity:0.85;">${c.ref}</span>
+                <button onclick="window.downloadMediaCardPng(${i})" style="padding:3px 7px;border-radius:6px;background:rgba(255,255,255,0.2)!important;border:none!important;font-size:0.67rem;font-weight:700;cursor:pointer;">↓ PNG</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+  };
+  function bindStage3Hooks(){
+    window._rsV3Vakit=()=>window.openV3CalendarHub(0);
+    const topicSec=document.getElementById("rsTopicSection");
+    if(topicSec&&!document.getElementById("rsMediaStripBtn")){
+      const bar=document.createElement("div");
+      bar.id="rsMediaStripBtn";
+      bar.style.cssText="display:flex;gap:7px;margin-bottom:10px;";
+      bar.innerHTML=`
+        <button onclick="window.openV3MediaGallery()" style="flex:1;padding:9px 10px;border-radius:12px;background:var(--rs-card);border:1px solid var(--rs-brd);color:var(--rs-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">🖼️ Hat & Medya Galerisi</button>
+        <button onclick="window.openV3CalendarHub(0)" style="flex:1;padding:9px 10px;border-radius:12px;background:var(--rs-card);border:1px solid var(--rs-brd);color:var(--rs-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">📅 Takvim & 8 Vakit</button>
+      `;
+      topicSec.parentNode.insertBefore(bar,topicSec.nextSibling);
+    }
+  }
+  window.addEventListener("DOMContentLoaded",()=>setTimeout(bindStage3Hooks,220));
+})();
+</script>
+
 </body>
 </html>
