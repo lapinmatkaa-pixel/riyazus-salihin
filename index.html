@@ -2214,5 +2214,43 @@ function initRsHybridDrawer(){
 window.addEventListener("DOMContentLoaded",initRsHybridDrawer);
 </script>
 
+<script id="rsUxPolishScript">
+function applyRsUxPolish(){
+  const oldSet=document.getElementById("appSettingsBtn");
+  if(oldSet)oldSet.style.display="none";
+  const topBar=document.getElementById("rsTopBar");
+  if(topBar){
+    const rBtn=topBar.querySelector("button:last-child");
+    if(rBtn){
+      rBtn.textContent="⚙️";
+      rBtn.title="Uygulama Ayarları";
+      rBtn.setAttribute("aria-label","Uygulama Ayarları");
+      rBtn.style.cssText="width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);font-size:1.05rem;cursor:pointer;flex-shrink:0;";
+    }
+  }
+  const origRand=Array.from(document.querySelectorAll("button")).find(b=>!b.closest("#rsNavDrawer")&&(b.textContent||"").includes("Rastgele"));
+  const searchInp=document.querySelector("input[placeholder*='Hadis']");
+  if(origRand&&searchInp&&!document.getElementById("rsInlineRandBtn")){
+    const wrap=document.createElement("div");
+    wrap.style.cssText="display:flex;align-items:stretch;gap:6px;margin-bottom:8px;";
+    searchInp.parentNode.insertBefore(wrap,searchInp);
+    searchInp.style.marginBottom="0";
+    searchInp.style.flex="1";
+    wrap.appendChild(searchInp);
+    const rb=document.createElement("button");
+    rb.id="rsInlineRandBtn";
+    rb.innerHTML="🎲 <span>Rastgele</span>";
+    rb.title="Rastgele Hadis Getir";
+    rb.style.cssText="padding:0 12px;border-radius:9px;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid #10b981;font-size:0.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;";
+    rb.onclick=()=>origRand.click();
+    wrap.appendChild(rb);
+  }
+  document.querySelectorAll("#rsDrawerMenuBody .rs-nav-item").forEach(item=>{
+    if((item.textContent||"").includes("Rastgele"))item.style.display="none";
+  });
+}
+window.addEventListener("DOMContentLoaded",()=>setTimeout(applyRsUxPolish,30));
+</script>
+
 </body>
 </html>
