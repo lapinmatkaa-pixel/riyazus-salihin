@@ -2013,5 +2013,64 @@ async function openQuranHub(tab,sNo){
 }
 </script>
 
+<button id="sysShortcutsBtn" onclick="openSysShortcutsHub()" style="background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid #38bdf8;padding:5px 10px;border-radius:8px;font-weight:600;cursor:pointer;">⚙️ Sistem Ayarları</button>
+<script id="sysShortcutsScript">
+const SYS_SHORTCUTS=[
+  {title:"Wi-Fi Ayarları",desc:"Kablosuz ağ bağlantıları ve kayıtlı ağlar",intent:"intent:#Intent;action=android.settings.WIFI_SETTINGS;end",adb:"am start -a android.settings.WIFI_SETTINGS"},
+  {title:"Bluetooth Ayarları",desc:"Eşleştirilmiş cihazlar ve kablosuz ses",intent:"intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end",adb:"am start -a android.settings.BLUETOOTH_SETTINGS"},
+  {title:"Ekran ve Parlaklık",desc:"Parlaklık düzeyi, karanlık mod ve ekran süresi",intent:"intent:#Intent;action=android.settings.DISPLAY_SETTINGS;end",adb:"am start -a android.settings.DISPLAY_SETTINGS"},
+  {title:"Ses ve Titreşim",desc:"Medya, bildirim, alarm sesleri ve titreşim",intent:"intent:#Intent;action=android.settings.SOUND_SETTINGS;end",adb:"am start -a android.settings.SOUND_SETTINGS"},
+  {title:"Bildirim Ayarları",desc:"Uygulama ve sistem bildirim izinleri",intent:"intent:#Intent;action=android.settings.NOTIFICATION_SETTINGS;end",adb:"am start -a android.settings.NOTIFICATION_SETTINGS"},
+  {title:"Uygulama Yöneticisi",desc:"Yüklü uygulamalar, izinler ve önbellek",intent:"intent:#Intent;action=android.settings.APPLICATION_SETTINGS;end",adb:"am start -a android.settings.APPLICATION_SETTINGS"},
+  {title:"Depolama Alanı",desc:"Dahili depolama ve boş alan yönetimi",intent:"intent:#Intent;action=android.settings.INTERNAL_STORAGE_SETTINGS;end",adb:"am start -a android.settings.INTERNAL_STORAGE_SETTINGS"},
+  {title:"Tarih ve Saat",desc:"Saat dilimi, otomatik saat ve biçim ayarları",intent:"intent:#Intent;action=android.settings.DATE_SETTINGS;end",adb:"am start -a android.settings.DATE_SETTINGS"}
+];
+let wakeLockRef=null;
+async function toggleWakeLockPref(){
+  const st=document.getElementById("wakeLockStatus");
+  try{
+    if(wakeLockRef){await wakeLockRef.release();wakeLockRef=null;if(st)st.textContent="Kapalı";return;}
+    if("wakeLock"in navigator){wakeLockRef=await navigator.wakeLock.request("screen");if(st)st.textContent="Aktif";}
+    else if(st)st.textContent="Desteklenmiyor";
+  }catch(e){if(st)st.textContent="İzin gerekli";}
+}
+async function requestNotifPref(){
+  const st=document.getElementById("notifPermStatus");
+  if(!("Notification"in window)){if(st)st.textContent="Desteklenmiyor";return;}
+  const res=await Notification.requestPermission();
+  if(st)st.textContent=res==="granted"?"İzin Verildi":res;
+}
+function copySysCmd(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(()=>{});
+  alert("Kopyalandı:\n"+txt);
+}
+function openSysShortcutsHub(){
+  const el=document.getElementById("hadisList")||document.body;
+  el.scrollIntoView({behavior:"smooth",block:"start"});
+  el.innerHTML=`
+    <div class="card" style="border:1px solid #38bdf8;margin-bottom:8px;">
+      <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#7dd3fc;">⚙️ Sistem Ayarları Kısayolları</strong>
+        <button onclick="location.reload()">← Ana Liste</button>
+      </div>
+      <div style="font-size:0.76rem;opacity:0.82;margin-top:5px;">Sık kullanılan sistem tercihlerine tek tıkla erişin veya ADB/Termux komutunu kopyalayın.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <button onclick="toggleWakeLockPref()" style="padding:5px 9px;border-radius:7px;font-size:0.75rem;cursor:pointer;">🔆 Ekranı Açık Tut (<span id="wakeLockStatus">${wakeLockRef?"Aktif":"Kapalı"}</span>)</button>
+        <button onclick="requestNotifPref()" style="padding:5px 9px;border-radius:7px;font-size:0.75rem;cursor:pointer;">🔔 Bildirim İzni (<span id="notifPermStatus">${("Notification"in window)?Notification.permission:"Yok"}</span>)</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">
+      ${SYS_SHORTCUTS.map(s=>`<div class="card" style="padding:10px;">
+        <strong style="color:#7dd3fc;font-size:0.86rem;">${s.title}</strong>
+        <div style="font-size:0.73rem;opacity:0.8;margin-top:3px;">${s.desc}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
+          <a href="${s.intent}" style="padding:4px 8px;border-radius:6px;background:rgba(56,189,248,0.2);color:#bae6fd;border:1px solid #38bdf8;text-decoration:none;font-size:0.72rem;font-weight:600;">Aç</a>
+          <button onclick="copySysCmd('${s.adb}')" style="padding:4px 8px;border-radius:6px;font-size:0.72rem;cursor:pointer;">Komutu Kopyala</button>
+        </div>
+      </div>`).join("")}
+    </div>`;
+}
+</script>
+
 </body>
 </html>
